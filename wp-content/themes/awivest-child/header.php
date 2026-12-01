@@ -1,0 +1,56 @@
+<?php
+/**
+ * Site header (overrides the parent): prototype top bar, header, desktop nav
+ * and mobile menu with real WordPress links. Always rendered, so existing
+ * Elementor Pro header templates no longer replace it (filter
+ * 'awivest_child_use_elementor_header' restores the old behaviour).
+ *
+ * @package AWIVEST_Child
+ */
+
+defined( 'ABSPATH' ) || exit;
+?><!doctype html>
+<html <?php language_attributes(); ?> class="no-js">
+<head>
+<meta charset="<?php bloginfo( 'charset' ); ?>">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#9d236f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<?php if ( is_front_page() && ! awivest_child_has_seo_plugin() ) : ?>
+<meta name="description" content="<?php echo esc_attr__( 'AWIVEST brings African women investors together to transform economies through investment, build wealth and create an enduring legacy.', 'awivest-child' ); ?>">
+<?php endif; ?>
+<?php wp_head(); ?>
+</head>
+<body <?php body_class(); ?>>
+<?php wp_body_open(); ?>
+<?php if ( ! ( apply_filters( 'awivest_child_use_elementor_header', false ) && function_exists( 'elementor_theme_do_location' ) && elementor_theme_do_location( 'header' ) ) ) : ?>
+<div class="topbar"><div class="wrap"><div>☎ &nbsp;+254 748 475 347 &nbsp; · &nbsp; ✉ &nbsp;info@awivest.com</div><div class="social">Follow AWIVEST &nbsp; · &nbsp; <a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a> &nbsp; <a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a> &nbsp; <a href="https://www.facebook.com/" target="_blank" rel="noopener">Facebook</a></div></div></div>
+<header class="nav"><div class="wrap navin"><a<?php awivest_child_link( 'home', 'brand', true ); ?> aria-label="AWIVEST home"><img decoding="async" class="brand-logo" src="<?php echo esc_url( awivest_child_img( 'logo.webp' ) ); ?>" alt="AWIVEST"></a><nav class="navlinks"><a<?php awivest_child_link( 'home', '', true ); ?>>HOME</a><a<?php awivest_child_link( 'about', '', true ); ?>>ABOUT US</a><a<?php awivest_child_link( 'investments', '', true ); ?>>INVESTMENTS</a><a<?php awivest_child_link( 'portal', '', true ); ?>>INVESTOR PORTAL</a><div class="nav-dropdown">
+<button class="nav-drop-trigger" type="button" aria-expanded="false" aria-haspopup="true">PAST EVENTS <span aria-hidden="true"></span></button>
+<div class="nav-drop-menu">
+<a<?php awivest_child_link( 'events', '', true ); ?>>All past events</a>
+<a<?php awivest_child_link( 'conference2019', '', true ); ?>>Conferences</a>
+<a<?php awivest_child_link( 'summit2025', '', true ); ?>>Wealth Summit 25</a>
+<a<?php awivest_child_link( 'gallery', '', true ); ?>>Photo gallery</a>
+</div></div><a<?php awivest_child_link( 'contact', '', true ); ?>>CONTACT US</a></nav><div class="nav-actions"><button class="btn btn-outline btn-small js-open-search" type="button">⌕ Search</button><a<?php awivest_child_link( 'portal', 'btn btn-primary btn-small', true ); ?>>Member Login ↗</a></div><button class="menu-toggle" type="button" aria-label="Open navigation" aria-controls="mobileNav" aria-expanded="false">☰</button></div><nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+<a<?php awivest_child_link( 'home', '', true ); ?>>Home</a>
+<a<?php awivest_child_link( 'about', '', true ); ?>>About us</a>
+<a<?php awivest_child_link( 'investments', '', true ); ?>>Investments</a>
+<a<?php awivest_child_link( 'portal', '', true ); ?>>Investor portal</a>
+<div class="mobile-nav-group">
+  <div class="mobile-nav-parent-row">
+    <a<?php awivest_child_link( 'events', 'mobile-nav-parent', true ); ?>>Past events &amp; summits</a>
+    <button class="mobile-submenu-toggle" type="button" aria-label="Expand Past Events submenu" aria-expanded="false" aria-controls="mobilePastEvents">⌄</button>
+  </div>
+  <div class="mobile-subnav" id="mobilePastEvents">
+    <a<?php awivest_child_link( 'conference2019', '', true ); ?>>Conferences <span>2019 archive</span></a>
+    <a<?php awivest_child_link( 'summit2025', '', true ); ?>>Wealth Summit 25 <span>Event archive</span></a>
+    <a<?php awivest_child_link( 'gallery', '', true ); ?>>Photo gallery <span>Event photographs</span></a>
+  </div>
+</div>
+<a<?php awivest_child_link( 'contact', '', true ); ?>>Contact us</a>
+</nav></header>
+<?php endif; ?>
+<main id="content">

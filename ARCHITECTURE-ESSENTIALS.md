@@ -15,7 +15,14 @@ The one-page version of [ARCHITECTURE.md](ARCHITECTURE.md).
 | I want to change... | Go to |
 |---|---|
 | Colours, spacing, buttons | `themes/awivest/assets/css/main.css` (`:root` tokens). Site tweaks go in `themes/awivest-child/assets/css/child.css` |
-| Header / footer markup | `themes/awivest/header.php`, `footer.php`. An Elementor Pro Header/Footer template overrides them |
+| Header / footer markup (live design) | `themes/awivest-child/header.php`, `footer.php` (prototype top bar, nav, mobile menu, footer, mobile bottom nav). Parent `themes/awivest/header.php`/`footer.php` are only the fallback. Elementor header/footer locations are off unless the `awivest_child_use_elementor_header` / `_footer` filters return true |
+| Prototype design CSS / JS | `themes/awivest-child/assets/css/prototype.css` (site-wide), `assets/js/prototype.js` (deferred, footer) |
+| Prototype images | `themes/awivest-child/assets/img/` (referenced via `awivest_child_img()`) |
+| Page links, current-page marking, prototype asset loading | `themes/awivest-child/inc/prototype.php` (`awivest_child_page_paths()`, `awivest_child_link()`) |
+| Home page | `themes/awivest-child/front-page.php` (static front page, ID 36) |
+| About / Investments / Events / Gallery | `themes/awivest-child/page-about-us.php`, `page-investments.php`, `page-events.php`, `page-gallery.php` |
+| Contact page (WPForms 3358) | `themes/awivest-child/page-contact-us.php`; form styling in `assets/css/child.css` |
+| Investor Portal page layout | `themes/awivest-child/page-investor-portal.php` (portal plugin output via `the_content()`) |
 | Phone, email, address, header button, socials | WordPress: Appearance > Customize > AWIVEST contact & header |
 | Menus | Appearance > Menus (Primary, Footer, Legal) |
 | Mobile menu behaviour | `themes/awivest/assets/js/main.js` |

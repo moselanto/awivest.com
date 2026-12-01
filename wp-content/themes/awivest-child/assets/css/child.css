@@ -5,3 +5,49 @@
 /* Investor Portal: align portal buttons with the theme buttons. */
 .awivest-btn { border-radius: 999px; background: var(--awi-primary); color: #fff; }
 .awivest-btn:hover { background: var(--awi-primary-dark); color: #fff; }
+
+/* --------------------------------------------------------------------------
+   1.1.0 prototype design: integration rules (loaded after prototype.css).
+   -------------------------------------------------------------------------- */
+
+/* Pages that still load the parent stylesheet (portal, shop, forms, sponsorship
+   and other existing pages): stop parent rules leaking into the prototype header/footer. */
+.topbar .social { display: block; margin-top: 0; gap: normal; list-style: none; }
+header.nav .btn, .footer .btn { border-radius: 8px; }
+header.nav .btn-outline:hover { background: transparent; color: var(--plum); }
+header.nav .brand, .footer .brand { font-size: inherit; letter-spacing: normal; }
+.footer a:hover { color: inherit; }
+
+/* Existing WordPress pages rendered by the parent page.php between the new header and footer. */
+body:not(.home) .site-main > .entry.container { width: min(1160px, calc(100% - 44px)); margin-inline: auto; padding-inline: 0; }
+
+/* Contact: WPForms form 3358 inside the prototype form card. */
+.awivest-contact-form .wpforms-container { margin: 0; }
+.awivest-contact-form .wpforms-field { padding: 0 0 15px; }
+.awivest-contact-form .wpforms-field-label,
+.awivest-contact-form .wpforms-field-sublabel { display: block; font-size: .76rem; font-weight: 800; margin-bottom: 7px; color: var(--ink); }
+.awivest-contact-form input[type="text"],
+.awivest-contact-form input[type="email"],
+.awivest-contact-form input[type="tel"],
+.awivest-contact-form input[type="url"],
+.awivest-contact-form input[type="number"],
+.awivest-contact-form select,
+.awivest-contact-form textarea { width: 100%; max-width: 100%; border: 1px solid #ded8e0; border-radius: 8px; padding: 13px 14px; font: inherit; background: #fff; color: var(--ink); outline: none; box-shadow: none; height: auto; }
+.awivest-contact-form input:focus,
+.awivest-contact-form select:focus,
+.awivest-contact-form textarea:focus { border-color: var(--plum); box-shadow: 0 0 0 3px #b52b7d18; }
+.awivest-contact-form textarea { min-height: 125px; resize: vertical; }
+.awivest-contact-form .wpforms-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.awivest-contact-form .wpforms-field-row-block { width: 100% !important; padding: 0 !important; margin: 0 !important; float: none !important; }
+.awivest-contact-form button[type="submit"],
+.awivest-contact-form .wpforms-submit { display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 13px 19px; border: 1px solid transparent; border-radius: 8px; background: var(--plum); color: #fff; font: 700 .82rem system-ui, sans-serif; cursor: pointer; transition: .2s; }
+.awivest-contact-form button[type="submit"]:hover,
+.awivest-contact-form .wpforms-submit:hover { background: #7f1959; transform: translateY(-2px); }
+.awivest-contact-form .wpforms-confirmation-container-full { padding: 13px 15px; background: #eef5dc; color: #50651b; border: 0; border-radius: 8px; font-size: .83rem; }
+.awivest-contact-form label.wpforms-error, .awivest-contact-form em.wpforms-error { color: #b42318; font-size: .76rem; }
+@media (max-width: 640px) { .awivest-contact-form .wpforms-field-row { grid-template-columns: 1fr; } }
+
+/* Investor Portal: real plugin output in the prototype portal card. */
+.portal-live { min-width: 0; }
+.portal-live > :first-child { margin-top: 0; }
+.portal-shell.portal-shell--member { max-width: 1160px; grid-template-columns: 1fr; }
