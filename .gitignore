@@ -1,0 +1,21 @@
+# Never commit secrets, uploads, caches or third-party premium code
+wp-config.php
+.env
+*.env
+*.sql
+*.sql.gz
+*.zip
+*.log
+wp-content/uploads/
+wp-content/cache/
+wp-content/upgrade/
+wp-content/advanced-cache.php
+node_modules/
+.DS_Store
+# Premium / third-party code is installed on the server, not stored here
+wp-content/themes/konsal/
+wp-content/plugins/konsal-core/
+wp-content/plugins/elementor*/
+wp-content/plugins/wpforms*/
+wp-content/plugins/woo*/
+wp-content/plugins/velocity-accelerator/

@@ -1,0 +1,7 @@
+/* ==========================================================================
+   AWIVEST Child - site overrides. Keep this file small; it loads on every page.
+   ========================================================================== */
+
+/* Investor Portal: align portal buttons with the theme buttons. */
+.awivest-btn { border-radius: 999px; background: var(--awi-primary); color: #fff; }
+.awivest-btn:hover { background: var(--awi-primary-dark); color: #fff; }
