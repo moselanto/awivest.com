@@ -8,10 +8,11 @@ Code for **African Women Investors (AWIVEST)**, https://awivest.com. This repo h
 |---|---|---|
 | `wp-content/themes/awivest/` | **AWIVEST parent theme.** Light, accessible and security-first. It has its own header and footer, one ~10 KB stylesheet, one ~1 KB deferred script, no jQuery and no web fonts. It supports Elementor, Elementor Pro theme locations and WooCommerce. | 1.0.0 |
 | `wp-content/themes/awivest-child/` | **AWIVEST Child.** Holds site-specific CSS and loads Investor Portal assets only on portal pages. | 1.0.0 |
-| `wp-content/plugins/awivest-core/` | **AWIVEST Core.** Security headers, HTTPS, login rate limiting, session expiry, password policy, XML-RPC and user-enumeration lockdown, REST CORS and front-end speed trimming. It works with any theme. | 1.0.0 |
+| `wp-content/plugins/awivest-core/` | **AWIVEST Core.** Security headers, HTTPS, login rate limiting, session expiry, password policy, XML-RPC and user-enumeration lockdown, REST CORS and front-end speed trimming. It works with any theme. | 1.0.2 |
 | `wp-content/plugins/awivest-investor-portal/` | **Investor Portal.** Registration, KYC, documents, e-signatures (PandaDoc), M-Pesa, dividends, welfare and the Member Success Index. Security-hardened in this release. | 2.12.0 |
 | `wp-content/plugins/awivest-calculator/` | **Investment Tools.** `[awivest_calculator]`, `[awivest_fund_planner]`, `/awi-calculator/` and `/awi-fund-planner/`. | 1.3.1 |
 | `docs/server/` | Snippets for `.htaccess` and `wp-config.php`: headers, caching, compression and secrets. | |
+| `docs/staging/awivest-staging-guard.php` | Must-use plugin for staging only: blocks email, M-Pesa/PandaDoc/Google API calls and indexing. | |
 | `scripts/check.sh` | Quality and security gate covering PHP syntax, hard-coded secrets, dangerous functions and unprepared SQL. | |
 
 ## Environment (checked 1 Dec 2026)

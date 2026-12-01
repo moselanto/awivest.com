@@ -3,7 +3,7 @@
  * Plugin Name:       AWIVEST Core (Security & Performance)
  * Plugin URI:        https://github.com/moselanto/awivest.com
  * Description:       Site-wide hardening and speed for awivest.com: security headers, HSTS, login rate limiting, session expiry, password policy, user-enumeration and XML-RPC lockdown, REST CORS, and front-end weight trimming. Theme-independent, so it keeps working if the theme changes. Every feature has an off-switch filter.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            AWIVEST
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AWIVEST_CORE_VERSION', '1.0.1' );
+define( 'AWIVEST_CORE_VERSION', '1.0.2' );
 define( 'AWIVEST_CORE_DIR', plugin_dir_path( __FILE__ ) );
 
 require_once AWIVEST_CORE_DIR . 'includes/helpers.php';

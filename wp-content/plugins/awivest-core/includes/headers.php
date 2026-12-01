@@ -67,7 +67,7 @@ function awivest_core_security_headers() {
 		'Content-Security-Policy'      => "upgrade-insecure-requests; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self' https://*.pandadoc.com https://checkout.stripe.com",
 	);
 	if ( awivest_core_request_is_secure() ) {
-		$headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains';
+		$headers['Strict-Transport-Security'] = 'max-age=31536000';
 	}
 	$headers = apply_filters( 'awivest_core_security_headers', $headers );
 	foreach ( $headers as $name => $value ) {

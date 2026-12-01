@@ -24,6 +24,8 @@ See the table in `ARCHITECTURE-ESSENTIALS.md`.
 
 ## Open items (owner decisions and next steps)
 
+0. **Sucuri / GoDaddy Website Security:** (a) turn on "HTTPS only" protocol redirection (plain http://awivest.com still returns 200 at the edge); (b) whitelist POST to `/wp-json/awivest/v1/mpesa-callback` and `/wp-json/awivest/v1/pandadoc-webhook` (the WAF returned 403 Access Denied to test POSTs, which may also block Safaricom and PandaDoc); (c) issue a trusted certificate for staging.awivest.com.
+
 1. **Make this GitHub repo private.** It contains the Investor Portal source, which handles investor PII and payments. Public code is not itself a vulnerability, but it makes targeted attacks easier.
 2. **Set the PandaDoc webhook shared key** in Portal Settings and in PandaDoc. Unsigned webhooks are rejected from 2.12.0.
 3. **Update the M-Pesa callback URL** in Daraja. It now includes a secret `token` (shown in Portal Settings).
@@ -36,3 +38,4 @@ See the table in `ARCHITECTURE-ESSENTIALS.md`.
 ## Log
 
 - 2026-12-01: Initial repo. Added the AWIVEST parent theme 1.0.0, AWIVEST Child 1.0.0 and AWIVEST Core 1.0.0. Hardened Investor Portal 2.11.7 to 2.12.0 and Calculator 1.3.0 to 1.3.1 (see `SECURITY-AUDIT.md`). Server snippets and the check script added. Nothing deployed to production yet.
+- 2026-12-01 (afternoon): Full cPanel backup `12.1.2026_03-23-18` (2.55 GB, home dir). Deployed to LIVE: AWIVEST Core 1.0.1 (HSTS includeSubDomains removed on server = 1.0.2 code), Investor Portal 2.12.0, Calculator 1.3.1, `.htaccess` block (headers, X-Forwarded-Proto HTTPS rule, deflate, expires), `uploads/.htaccess` PHP block, wp-config constants. Verified home, portal login page, calculator (100,000 at 10% for 1 year = 110,000), wp-login. Staging created: https://staging.awivest.com (folder `~/awivest-staging`, DB `awiveststaging2026`, staging guard mu-plugin from `docs/staging/`), AWIVEST Child set active in the staging DB. Blocked: staging has a self-signed certificate (needs AutoSSL/GoDaddy SSL). Konsal inventory: 19 pages, 7 footers, 7 headers, 10 tab-builder templates use Konsal widgets.
