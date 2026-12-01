@@ -14,8 +14,25 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Redirect any plain-HTTP request to HTTPS (the WAF normally does this first).
  */
+function awivest_core_request_is_secure() {
+	if ( is_ssl() ) {
+		return true;
+	}
+	// Behind Sucuri/Cloudflare the edge terminates TLS and may reach the origin
+	// over plain HTTP. Trust the edge's scheme headers so we never create a loop.
+	$proto = isset( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) ? strtolower( sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) ) ) : '';
+	if ( 'https' === $proto ) {
+		return true;
+	}
+	if ( isset( $_SERVER['HTTP_CF_VISITOR'] ) && false !== strpos( sanitize_text_field( wp_unslash( $_SERVER['HTTP_CF_VISITOR'] ) ), 'https' ) ) {
+		return true;
+	}
+	// Sucuri forces HTTPS at the edge; any request it forwards came in over HTTPS.
+	return isset( $_SERVER['HTTP_X_SUCURI_CLIENTIP'] );
+}
+
 function awivest_core_force_https() {
-	if ( ! awivest_core_enabled( 'force_https' ) || is_ssl() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+	if ( ! awivest_core_enabled( 'force_https' ) || awivest_core_request_is_secure() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
 		return;
 	}
 	if ( 0 !== strpos( home_url(), 'https://' ) ) {
@@ -49,7 +66,7 @@ function awivest_core_security_headers() {
 		// framing by other sites, and form posts to foreign hosts. Tighten via the filter.
 		'Content-Security-Policy'      => "upgrade-insecure-requests; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self' https://*.pandadoc.com https://checkout.stripe.com",
 	);
-	if ( is_ssl() ) {
+	if ( awivest_core_request_is_secure() ) {
 		$headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains';
 	}
 	$headers = apply_filters( 'awivest_core_security_headers', $headers );

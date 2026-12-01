@@ -6,20 +6,21 @@
  */
 
 // Force HTTPS for logins and the dashboard.
-define( 'FORCE_SSL_ADMIN', true );
+defined( 'FORCE_SSL_ADMIN' ) || define( 'FORCE_SSL_ADMIN', true );
 
 // No theme/plugin editor and no plugin installs from the dashboard on production.
-define( 'DISALLOW_FILE_EDIT', true );
+defined( 'DISALLOW_FILE_EDIT' ) || define( 'DISALLOW_FILE_EDIT', true );
 // define( 'DISALLOW_FILE_MODS', true ); // enable once updates run through Git/deploy.
 
 // Production error handling: log, never display.
-define( 'WP_DEBUG', false );
-define( 'WP_DEBUG_DISPLAY', false );
+// If wp-config.php already defines WP_DEBUG, change its value instead of adding a second define.
+defined( 'WP_DEBUG' ) || define( 'WP_DEBUG', false );
+defined( 'WP_DEBUG_DISPLAY' ) || define( 'WP_DEBUG_DISPLAY', false );
 @ini_set( 'display_errors', '0' );
 
 // Keep the database lean.
-define( 'WP_POST_REVISIONS', 10 );
-define( 'EMPTY_TRASH_DAYS', 14 );
+defined( 'WP_POST_REVISIONS' ) || define( 'WP_POST_REVISIONS', 10 );
+defined( 'EMPTY_TRASH_DAYS' ) || define( 'EMPTY_TRASH_DAYS', 14 );
 
 // Fresh, unique salts: generate at https://api.wordpress.org/secret-key/1.1/salt/
 // and rotate them after this release (this logs everyone out once).
