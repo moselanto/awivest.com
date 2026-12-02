@@ -97,6 +97,39 @@ Server-side checks with curl over plain HTTP (all pass unless noted):
   staging.awivest.com (cPanel SSL/TLS Status > AutoSSL, or GoDaddy support) and point its HTTPS
   vhost at `~/awivest-staging`.
 
+## awi prompt.docx vs the branch (2026-12-02, afternoon)
+
+Source: "AWIVEST WEBSITE - ADDITIONAL DESIGN & CONTENT AMENDMENTS" (awi prompt.docx; no tracked changes or comments).
+
+| # | Requirement | State before | Action (child 1.3.0) |
+|---|---|---|---|
+| 1 | Home: remove "For Women. By Women." eyebrow; keep headline "Transforming economies through investment." and the intro paragraph word for word; keep hero photo and pink circular accent; rebalance spacing | Already met (no eyebrow; headline and intro match exactly; photo and stamp kept) | `child.css`: headline starts the hero column (`margin-top:0`) so spacing stays balanced without the eyebrow |
+| 2 | About "Our Purpose": "Invest, Create Value, Build an Enduring Legacy." in Title Case | **Gap**: "Invest, Create Value and Enduring Legacy." | Fixed in `page-about-us.php`; description and button untouched |
+| 3 | Investments: add Alternative Assets alongside the six existing categories, same card design, consistent plum-style icon, in filters | Card, filter ("Alternative assets") and data-category existed. **Gap**: its image was a 579x592 photo of people, unlike the six ~100 px flat icons on a light-green tile | New flat icon `assets/img/asset-alternative-assets.webp` (100x100, light-green tile, plum gem, coin, leaf). Description kept as the current general wording (owner decision); the doc's suggested copy is not used |
+| 4 | Investment cards on mobile: consistent padding, icon size, alignment, headings, no clipping, no horizontal overflow; four-item fixed mobile nav unchanged | Mostly met by prototype.css (68 px icon grid, 380 px breakpoint) | `child.css`: `overflow-wrap` on card text, 1:1 icon box, `overflow-x:clip` on the investments wrap under 760 px, aligned heading/description sizes. Mobile bottom nav untouched |
+| 5 | QA on iPhone Safari, Android Chrome, iPad, desktop; run build/tests; do not declare done until visually inspected | Not possible yet | **Open**: browser QA blocked by the staging certificate; `scripts/check.sh` needs PHP 8.1+ |
+
+Not changed, flagged for the owner: the card is titled "Cash Equivalent / Deposits"; the doc lists "Cash Equivalents & Deposits". Real Estate sits under the "Alternative assets" filter together with Alternative Assets. There are no per-filter counts on the page, so there are no counts to update.
+
+## Conferences / Wealth Summit 25 investigation (2026-12-02, afternoon)
+
+Confirmed (phpMyAdmin on both databases, curl, and the backup SQL):
+- Live DB is `awivestfeatures2026`; staging DB is `awiveststaging2026`.
+- All seven posts exist in both databases with the same type, slug and `publish` status: 2447 page `conferences`, 3487 page `wealth-summit-25`, 2484 `konsal_header` header-6, 2689 / 5041 / 5040 `konsal_tab_builder` (1st/2nd/3rd session Dec 2019), 2735 `konsal_footer_build` footer-6.
+- Before the copy, `_elementor_data` was byte-identical between live and staging for all seven (MD5s in the session report; backup of the staging rows: `staging-elementor-backup.sql`, kept outside the repo).
+- The stored `_elementor_data` of **page 2447 contains no Konsal widgets**: 33 image-box, 27 heading, 20 text-editor, 6 spacer, 4 button, 4 image, 4 counter, 3 tabs, 2 image-carousel, and "Your Name" 33 times. **Page 3487** likewise: 11 image-box, 14 heading, 5 text-editor, 2 tabs, 2 image-carousel, "Your Name" 11 times. The templates do contain Konsal widgets (2484 konsalheader2, 2689/5040/5041 konsalschedule, 2735 konsalfooterwidgets + konsalmenuselect + konsalbutton).
+- Live HTML for both pages shows Konsal widgets (konsalbanner, konsalteam, konsalschedule, konsaltabbuilder, konsalprice ...) and no image-box. The normal response is a Velocity Accelerator page-cache HIT stamped `Cached by Velocity Accelerator 2026-12-01 18:41 UTC`. A request with a random query string returned the same Konsal markup without the `x-velocity-cache` header.
+- Copied all seven `_elementor_data` values live to staging (URLs rewritten to http://staging.awivest.com inside the JSON only) and deleted 17 staging `_elementor_css` / `_elementor_element_cache` rows. `_elementor_global_css` was already absent.
+- After that, staging renders both pages with Konsal (`wp-theme-konsal`) but outputs only heading / spacer / text-editor widgets, no Konsal widgets, no image-boxes, no "Your Name", and none of the header/footer/tab templates.
+- `konsal-core` was in staging `active_plugins` at one check and missing at a later check in the same session. Staging HTML loads no konsal-core assets and no `konsal_opt-dynamic-css`.
+
+Likely causes (not yet proven):
+- **The live page data was changed after the cached HTML was made, so what visitors see on live is a cached copy, not the current DB.** The current data (same on live and staging) is a core-Elementor rebuild with placeholder "Your Name" titles. If the live page cache is purged, live Conferences and Wealth Summit 25 will probably lose their current look. The cache-bypass test argues against this: either Velocity or Sucuri ignores the query string, or live renders from another source (a revision or another meta row). Next check: in live phpMyAdmin, look for duplicate `_elementor_data` rows for 2447/3487 and for revisions (`post_type='revision' AND post_parent IN (2447,3487)`) whose `_elementor_data` contains `konsal`.
+- The earlier staging "Your Name" image-boxes came from that same stored data. Elementor's element cache, now cleared, could explain why staging output changed between checks.
+- Konsal Core deactivates itself, or is deactivated, when Konsal is not the active theme (staging runs AWIVEST Child). Without it, none of its widgets render, which matches the current staging output. Not verified: wp-admin is unreachable because of the certificate.
+
+Do not purge the live page cache until this is resolved. The cached live HTML is saved as a reference in `docs/reference/live-cache-2026-12-01/`. Recovery options, in order: (1) an Elementor revision of 2447/3487 containing Konsal widgets; (2) the 2026-12-01 cPanel backup `12.1.2026_03-23-18` (taken before any rebuild work that day); (3) rebuild the two pages to match the reference HTML.
+
 ## Next steps
 
 1. Deploy check: confirm staging has child 1.2.0, `mu-plugins/awivest-legacy-pages.php` and staging
