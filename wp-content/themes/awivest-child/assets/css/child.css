@@ -71,3 +71,84 @@ body:not(.home) .site-main > .entry.container { width: min(1160px, calc(100% - 4
   #assetGrid .card h3 { font-size: 1rem !important; }
   #assetGrid .card p { font-size: .82rem !important; }
 }
+
+/* --------------------------------------------------------------------------
+   1.4.0 (2026-12-02)
+   -------------------------------------------------------------------------- */
+
+/* Failsafe: each WordPress template holds exactly one section.page, so it is always
+   visible (the prototype's single-page switcher hid sections without .active). */
+main section.page,
+section.page { display: block; }
+
+/* Mobile top bar: as in the prototype, only phone and email under 700px
+   (an earlier child rule forced the social links on and the bar wrapped to 3 lines). */
+@media (max-width: 700px) {
+  .topbar .social { display: none !important; }
+  .topbar .wrap { justify-content: center; }
+}
+
+/* Contact: WPForms styled like the prototype enquiry form. */
+#contact .wpforms-container {
+  --wpforms-field-border-color: #dfe0e6;
+  --wpforms-field-border-radius: 8px;
+  --wpforms-field-size-input-height: 48px;
+  --wpforms-field-size-font-size: 15px;
+  --wpforms-label-color: #34313b;
+  --wpforms-label-size-font-size: 12.5px;
+  --wpforms-label-sublabel-color: #77727d;
+  --wpforms-button-background-color: #8b1d68;
+  --wpforms-button-border-radius: 8px;
+  --wpforms-button-size-height: 48px;
+  margin: 0 !important;
+}
+#contact .wpforms-container .wpforms-form { padding: 0; }
+#contact .wpforms-container .wpforms-field { padding: 0 0 15px; }
+#contact .wpforms-container .wpforms-field-label { font-size: .78rem !important; font-weight: 800 !important; color: #34313b !important; margin-bottom: 7px !important; }
+#contact .wpforms-container .wpforms-field-sublabel { font-size: .72rem !important; color: #77727d !important; }
+#contact .wpforms-container input:not([type=checkbox]):not([type=radio]):not([type=submit]),
+#contact .wpforms-container select,
+#contact .wpforms-container textarea {
+  width: 100% !important; max-width: 100% !important; border: 1px solid #dfe0e6 !important; border-radius: 8px !important;
+  padding: 13px 15px !important; font: inherit !important; font-size: .9rem !important; background: #fff !important; box-shadow: none !important;
+}
+#contact .wpforms-container .iti input { padding-left: 52px !important; }
+#contact .wpforms-container textarea { min-height: 130px !important; }
+#contact .wpforms-container input:focus,
+#contact .wpforms-container select:focus,
+#contact .wpforms-container textarea:focus { border-color: #9d236f !important; box-shadow: 0 0 0 3px #b52b7d18 !important; outline: none !important; }
+#contact .wpforms-container .wpforms-field-medium,
+#contact .wpforms-container .wpforms-field-small,
+#contact .wpforms-container .wpforms-field-row.wpforms-field-medium { max-width: 100% !important; width: 100% !important; }
+#contact .wpforms-container .wpforms-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+#contact .wpforms-container .wpforms-field-row-block { width: 100% !important; padding: 0 !important; margin: 0 !important; float: none !important; }
+#contact .wpforms-container .wpforms-submit-container { padding: 6px 0 0 !important; margin: 0 !important; }
+#contact .wpforms-container button.wpforms-submit {
+  width: 100% !important; display: inline-flex !important; align-items: center; justify-content: center; gap: 8px;
+  background: #8b1d68 !important; border: 1px solid #8b1d68 !important; color: #fff !important; border-radius: 8px !important;
+  padding: 14px 19px !important; height: auto !important; font: 700 .85rem system-ui, sans-serif !important; cursor: pointer;
+}
+#contact .wpforms-container button.wpforms-submit:hover { background: #6f245f !important; }
+#contact .wpforms-container label.wpforms-error,
+#contact .wpforms-container em.wpforms-error { font-size: .75rem !important; color: #b42318 !important; }
+@media (max-width: 560px) { #contact .wpforms-container .wpforms-field-row { grid-template-columns: 1fr; } }
+
+/* Investor Portal: plugin form styled like the prototype login card. */
+#portal .awivest-auth.awivest-card { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+#portal .awivest-tabs { display: flex !important; gap: 22px; border-bottom: 1px solid #ece8ee; margin: 0 0 22px !important; padding: 0 !important; background: none !important; }
+#portal .awivest-tabs a { background: none !important; border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important; color: #6b6472 !important; padding: 9px 2px !important; margin: 0 0 -1px !important; font: 700 .82rem system-ui, sans-serif !important; text-decoration: none !important; box-shadow: none !important; }
+#portal .awivest-tabs a.active { color: #8b1d68 !important; border-bottom-color: #8b1d68 !important; }
+#portal .awivest-form label { display: block !important; font-size: .78rem !important; font-weight: 800 !important; color: #34313b !important; margin: 0 0 15px !important; }
+#portal .awivest-form input[type=text],
+#portal .awivest-form input[type=email],
+#portal .awivest-form input[type=password],
+#portal .awivest-form input[type=tel],
+#portal .awivest-form select { display: block; width: 100% !important; margin-top: 7px !important; border: 1px solid #dfe0e6 !important; border-radius: 8px !important; padding: 13px 14px !important; font: inherit !important; font-weight: 400 !important; font-size: .9rem !important; background: #fff !important; box-shadow: none !important; }
+#portal .awivest-form input:focus { border-color: #9d236f !important; box-shadow: 0 0 0 3px #b52b7d18 !important; outline: none !important; }
+#portal .awivest-form .awivest-inline { display: flex !important; align-items: center; gap: 8px; font-weight: 600 !important; color: #6b6472 !important; }
+#portal .awivest-form .awivest-inline input { width: auto !important; margin: 0 !important; }
+#portal .awivest-form .awivest-btn { width: 100% !important; display: inline-flex !important; align-items: center; justify-content: center; background: #8b1d68 !important; border: 1px solid #8b1d68 !important; color: #fff !important; border-radius: 8px !important; padding: 14px 19px !important; font: 700 .85rem system-ui, sans-serif !important; cursor: pointer; }
+#portal .awivest-form .awivest-btn:hover { background: #6f245f !important; }
+#portal .awivest-form p a { color: #8b1d68 !important; font-size: .8rem; }
+#contact .wpforms-container fieldset { border: 0 !important; padding: 0 !important; margin: 0 !important; min-width: 0; }
+#contact .wpforms-container legend.wpforms-field-label { padding: 0 !important; float: none; }

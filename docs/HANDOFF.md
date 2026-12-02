@@ -225,6 +225,68 @@ Speed plan (next batch, target under 3 s fully loaded on mobile 4G and LCP under
 5. Page cache on for staging/live (Velocity already on live); long cache headers for theme assets; check Sucuri CDN settings.
 6. Measure with PageSpeed Insights / Lighthouse once staging has a certificate or the change is on live.
 
+## "Inner pages empty" after 1.3.2 (2026-12-02, 13:20 EAT)
+
+- Confirmed: the server sends correct 1.3.2 HTML (`class="page active"`) to a real Chrome request (gzip/br), and a headless Chromium render shows full content on all six inner pages.
+- The owner's screenshots show the 1.3.1 top bar (with X) and no section, so the owner's browser was showing **its own cached copy of the old HTML**. Staging and live send `Cache-Control: max-age=172800` + `Expires` (+2 days) on HTML, so browsers do not ask again for 2 days. Workaround now: Ctrl+Shift+R or a private window.
+- Fixed in 1.4.0: pages send `Cache-Control: no-cache, must-revalidate, max-age=0` and an expired `Expires`, so browsers revalidate HTML on every visit; plus a CSS failsafe so `section.page` is always visible. Still to do in `.htaccess` (needs cPanel): `ExpiresByType text/html "access plus 0 seconds"` so Velocity-cached pages carry the same rule.
+
+## Rendered comparison with the prototype (headless Chromium 1366x900 and 390x844, 2026-12-02)
+
+Section height, prototype vs staging 1.3.2: Home 3788/3788 (mobile 5405/5405), About 2044/2044 (2845/2872), Investments 3169/3169 (4379/4384), Events 1250/1250 (2185/2185): identical layout. Gallery 2520/2221 (owner-approved removals), Contact 1487/1473, Portal 1047/1018. No horizontal overflow, no broken images, headings identical.
+Differences found and fixed in 1.4.0:
+1. Mobile top bar wrapped to 3 lines: an old child rule forced `.topbar .social` on; the prototype hides it under 700px. Fixed.
+2. Contact: WPForms looked like default WPForms (narrow fields, blue Submit, fieldset border). Restyled to the prototype form (full-width 48px fields, bold labels, plum full-width button).
+3. Investor Portal: plugin tabs were pink pills and Login a small button. Restyled to the prototype (underline tabs, full-width plum button).
+4. JS errors on every page (`elementorFrontendConfig is not defined`, `wp is not defined` on Contact) and 404s for `uploads/elementor/css/post-*.css`: caused by Elementor/WooCommerce scripts loading on pages that do not use them. Gone after the 1.4.0 trimmer (simulated: 0 JS errors on all 7 pages).
+Not changed: Portal hero sentence ("Use the tabs to preview...") is a prototype placeholder; staging wording is better. WPForms phone flag defaults by visitor location.
+
+## Speed batch: child 1.4.0 + mu-plugins (2026-12-02)
+
+- `inc/performance.php`: allowlist trimmer on the 7 prototype pages (keeps prototype CSS/JS, child CSS, jQuery; WPForms + wp-* on Contact; portal plugin + User Registration on Portal); drops Elementor, WooCommerce, timeline, countdown, slick, magnific-popup, thickbox, block library and global styles. Home hero preloaded with `fetchpriority=high`. HTML no-cache headers. Off switch: `awivest_child_trim_assets` filter.
+- Fonts: the prototype uses the system font stack, so there is no web font to preload (fastest option).
+- Lazy-loading: every template image below the fold has `loading="lazy" decoding="async"`; home hero is `loading="eager" fetchpriority="high"`.
+- Images: investments-bg-2 144 KB -> 69 KB (1200 px), community-investment-discussion 78 KB -> 40 KB (1100 px), about-professional-woman 74 KB -> 36 KB (1100 px).
+- `mu-plugins/awivest-speed.php` 1.0.0: strips the ~30 Velocity `rel=preload` hints for files the page no longer loads (only on AWIVEST Child pages; Konsal pages untouched).
+
+Before (staging 1.3.2, measured) vs after (1.4.0, simulated in headless Chromium against staging with the new files served and trimmed assets blocked; to be re-measured once deployed):
+
+| Page | Before requests (CSS/JS/img) | Before weight | After requests | After weight desktop / mobile |
+|---|---|---|---|---|
+| Home | 72 (36/17/18) | 610 KB | 21 | 276 / 208 KB |
+| About | 53 (32/16/4) | 483 KB | 8 | 172 / 139 KB |
+| Investments | 60 (30/16/13) | 464 KB | 17 | 137 / 148 KB |
+| Events | 46 (28/11/6) | 527 KB | 10 | 114 / 195 KB |
+| Gallery | 80 (34/18/27) | 695 KB | 31 | 153 / 113 KB |
+| Contact | 66 (32/29/4) | 622 KB | 7 | 160 / 160 KB |
+| Portal | 46 (30/12/3) | 413 KB | 8 | 156 / 94 KB |
+
+Before TTFB 0.72-0.91 s (uncached staging). Before figures count every CSS/JS/img URL in the HTML; after figures count bytes actually transferred, with lazy images loading only when scrolled to.
+
+## Techniques from the owner's other sites (Smile, Nura, VTech, Sylvia, LoF) and what AWIVEST uses
+
+| Technique (repos using it) | AWIVEST status |
+|---|---|
+| LCP image preload + fetchpriority (5/5) | Done 1.4.0 (home hero) |
+| Emoji/oEmbed/head cleanup (5/5) | Already in AWIVEST Core `performance.php` |
+| Unload unused CSS/JS (5/5) | Done 1.4.0 (allowlist, stricter than the others) |
+| Self-hosted WOFF2 fonts (4/5) | Not needed: system font stack, zero font downloads |
+| Lazy load + async decoding (5/5) | Done 1.4.0 |
+| WebP + responsive sizes (4/5) | WebP everywhere; next: 640/1100 px srcset for the 4 large photos |
+| Critical CSS inline (4/5) | Next: prototype.css is 75 KB, worth inlining the above-the-fold part (Smile `scripts/build-critical-css.py` pattern) |
+| Defer/delay JS and analytics (4/5) | prototype.js deferred; AWIVEST Core defers the rest; add analytics delay if GA/Meta is added |
+| 1-year cache headers + Brotli, HTML 0 s (3/5) | Assets already 30 d-1 y; HTML fixed in PHP; next: Smile's `htaccess-production.conf` block for `.htaccess` |
+| Page cache / CDN (3/5) | Live: Velocity + Sucuri. Staging: no page cache (TTFB 0.7-0.9 s); fine for review |
+| Speculation Rules prerender (2/5) | Next: cheap win for instant page-to-page navigation (VTech/Smile pattern) |
+| Minified builds (3/5) | Next: minify prototype.css/child.css |
+
+## Deploy 1.4.0 (manual, staging only)
+
+1. `themes/`: rename `awivest-child` to `awivest-child-backup-1.3.2`, upload and extract `awivest-child-1.4.0.zip`.
+2. `mu-plugins/`: upload and extract `awivest-mu-plugins-1.4.0.zip` (adds `awivest-speed.php`, updates `awivest-legacy-pages.php` to 1.2.0). Keep `awivest-staging-guard.php`.
+3. Empty `uploads/elementor/css/` and `cache/`.
+4. In your own browser press Ctrl+Shift+R once (old HTML is cached for 2 days by the previous headers).
+
 ## Next steps
 
 1. Deploy check: confirm staging has child 1.2.0, `mu-plugins/awivest-legacy-pages.php` and staging

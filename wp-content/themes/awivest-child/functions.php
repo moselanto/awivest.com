@@ -10,10 +10,11 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AWIVEST_CHILD_VERSION', '1.3.2' );
+define( 'AWIVEST_CHILD_VERSION', '1.4.0' );
 
 require_once get_stylesheet_directory() . '/inc/portal.php';
 require_once get_stylesheet_directory() . '/inc/prototype.php';
+require_once get_stylesheet_directory() . '/inc/performance.php';
 
 /**
  * Child stylesheet, loaded after the prototype CSS so overrides win.
