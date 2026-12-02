@@ -333,6 +333,66 @@ Before (1.4.1) vs after (1.5.0) on staging, headless Chromium. Mobile = 390x844 
 - Gallery load rose because Speculation Rules/lazy images are fetched after onload; LCP is unaffected.
 - The two Konsal pages are 2.3-2.9 MB with LCP around 7 s on mobile, plus a pre-existing `wp is not defined` error. They are kept as-is by decision, but they are the slowest pages on the site.
 
+## Child 1.5.1, legacy-pages 1.4.0, release package (2026-12-02, 17:00 EAT)
+
+Deployed to STAGING only via cPanel. Backups: `themes/awivest-child-backup-1.5.0`, `mu-plugins/awivest-legacy-pages.php.bak-1.3.0`. Velocity cache emptied.
+
+**Contact layout shift (child 1.5.1):**
+- Cause: Velocity loads every stylesheet asynchronously, including wpforms-full and our form overrides, so the form fields moved when those styles arrived.
+- Fix: `assets/build/critical-contact.min.css` (41.6 KB) is critical-inner plus the WPForms, intl-tel-input and child.css rules whose classes appear on the Contact page, plus `.nav-dropdown`. `inc/performance.php` inlines it on Contact only.
+- Rebuild with `scripts/build-contact-critical.py`; its docstring lists the inputs.
+
+**Conferences / Wealth Summit 25 (legacy-pages 1.4.0, same look):**
+- Assets removed on those two pages only:
+  - WooCommerce blockUI and variation scripts, wp-util and underscore
+  - Smart Quick View slick and perfect-scrollbar
+  - thickbox
+  - investor-portal CSS/JS
+  - `wp-includes/css/dist/*` (block-editor styles)
+  - Timeline plugin CSS and its duplicate Font Awesome
+  - wishlist icons and the AIOSEO table-of-contents CSS
+  - dashicons for visitors
+- Kept on purpose: Magnific Popup, because Konsal `main.js` calls it without checking it exists.
+- `wp is not defined`: Velocity defers wp-i18n, but its inline "after" script ran at once. The inline code now waits for DOMContentLoaded. The error is gone on both pages; live still has it.
+- Images:
+  - Konsal's hidden hero shape (0x0, but `fetchpriority=high`, 89 KB) is now lazy.
+  - The hero background `stock.webp` (the LCP element) is preloaded.
+  - Speaker thumbnails shown at 56px were 500px PNG/WebP files (128-318 KB each). They now use 168px WebP copies (4-9 KB).
+  - The footer background `footer_bg_6.png` (527 KB) is replaced by a 68 KB WebP through an inline override.
+  - The copies are in `wp-content/uploads/awivest-opt/`, and each rewrite only happens if its file exists.
+- Off switch: `AWIVEST_LEGACY_SPEED_OFF`.
+- Visual check: full-page desktop screenshots of staging and live are the same height (9689 / 5314 px) and pixel-identical down to the footer. The only difference is a footer "Useful Links" item ("Wealth Summit 25") that exists in the staging menu but not live. That is menu data, not this change.
+
+**Before (1.5.0 / legacy 1.3.0) -> after (1.5.1 / legacy 1.4.0)**, staging, headless Chromium. Mobile is throttled (150 ms, 1.6 Mbps, 4x CPU). The after values are from the second run, once Velocity had rebuilt its cache.
+
+| Page | FCP ms | LCP ms | CLS | Load ms | Requests | KB |
+|---|---|---|---|---|---|---|
+| Contact mobile | 1132 -> 936 | 1132 -> 1032 | 0 -> 0 | 2622 -> 2466 | 25 -> 24 | 305 -> 308 |
+| Contact desktop | 872 -> 956 | 872 -> 956 | **0.027 -> 0** | 1251 -> 1258 | 25 -> 25 | 305 -> 308 |
+| Conferences mobile | 4648 -> 4000 | **7032 -> 4000** | 0.033 -> 0.033 | 15557 -> 11351 | 99 -> 71 | **2798 -> 1966** |
+| Conferences desktop | 1728 -> 1660 | 1920 -> 1712 | 0.004 -> 0.004 | 3096 -> 2349 | 113 -> 85 | 3030 -> 2196 |
+| Wealth Summit mobile | 5304 -> 3912 | **7604 -> 3972** | 0.042 -> 0.042 | 16657 -> 11748 | 118 -> 90 | **2863 -> 2029** |
+| Wealth Summit desktop | 2280 -> 1916 | 2492 -> 1916 | 0.006 -> 0.006 | 4277 -> 4009 | 128 -> 100 | 3097 -> 2263 |
+
+Still heavy on the Konsal pages, left alone to keep the look:
+- Konsal Font Awesome Pro, three weights, about 1 MB of woff2.
+- Velocity's combined CSS (about 250 KB gzipped), which also downloads the individual files a second time.
+- Font subsetting is the next big win, but it needs a full icon audit first.
+
+**Release package** (`docs/release/README.txt`, `SHA256SUMS.txt`; Library: awivest-release-2026-12.zip):
+- awivest-child-1.5.1.zip
+- awivest-speed.php 1.1.0
+- awivest-legacy-pages.php 1.4.0
+- awivest-opt-images.zip
+- htaccess-performance.conf
+
+**Live pre-flight** (read-only curl, 2026-12-02):
+- These pages return 200: Home, About, Investments, Gallery, Contact, Investor Portal, Conferences, Wealth Summit 25.
+- `/events/` returns **404**, so the page must be created on live before the theme switch.
+- Konsal theme, Konsal Core, Redux and Elementor are present.
+- WPForms runs from `plugins/wpforms`.
+- Live runs Velocity behind Sucuri. Live HTML is still sent with `max-age=172800`.
+
 ## Next steps
 
 1. Deploy check: confirm staging has child 1.2.0, `mu-plugins/awivest-legacy-pages.php` and staging

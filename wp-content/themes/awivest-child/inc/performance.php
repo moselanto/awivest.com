@@ -167,7 +167,13 @@ function awivest_child_critical_file() {
 	if ( '' === $key || is_user_logged_in() || ! apply_filters( 'awivest_child_critical_css', true ) ) {
 		return '';
 	}
-	$file = get_stylesheet_directory() . '/assets/build/critical-' . ( 'home' === $key ? 'home' : 'inner' ) . '.min.css';
+	// 1.5.1: Contact gets its own file (inner + the WPForms/form rules), so the form
+	// does not shift when the async stylesheets arrive (desktop CLS 0.028 -> 0).
+	$kind = 'home' === $key ? 'home' : ( 'contact' === $key ? 'contact' : 'inner' );
+	$file = get_stylesheet_directory() . '/assets/build/critical-' . $kind . '.min.css';
+	if ( 'contact' === $kind && ! file_exists( $file ) ) {
+		$file = get_stylesheet_directory() . '/assets/build/critical-inner.min.css';
+	}
 	return file_exists( $file ) ? $file : '';
 }
 

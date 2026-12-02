@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AWIVEST Legacy Pages (Konsal)
  * Description: Renders /conferences/ and /wealth-summit-25/ with the old Konsal theme so they look exactly as they did before the AWIVEST Child switch. Every other page uses the active theme. No-op while Konsal itself is the active theme.
- * Version: 1.2.0
+ * Version: 1.4.0
  * Author: AWIVEST
  *
  * Why: both pages are built from konsal-core Elementor widgets (konsalbanner,
@@ -253,4 +253,204 @@ add_action(
 		}
 	},
 	20
+);
+
+/*
+ * ---------------------------------------------------------------------------
+ * 1.4.0: lighter legacy pages, same look (staging 2026-12-02).
+ * Off switch: define( 'AWIVEST_LEGACY_SPEED_OFF', true ) in wp-config.php.
+ *  - Assets no widget on these pages uses are removed: WooCommerce blockUI and
+ *    variation scripts (+ wp-util/underscore), Smart Quick View slick and
+ *    perfect-scrollbar, thickbox, investor-portal CSS/JS, block-editor "dist"
+ *    styles, Timeline plugin CSS, wishlist icons, AIOSEO table-of-contents CSS,
+ *    dashicons for visitors. Magnific Popup is kept: Konsal main.js calls it.
+ *  - "wp is not defined": Velocity defers wp-i18n but its inline "after"
+ *    script runs at once. The inline code now waits for DOMContentLoaded.
+ *  - Images: Konsal's hidden hero shape (0x0, but fetchpriority=high) becomes
+ *    lazy; the hero background is preloaded; 56px speaker thumbnails and the
+ *    527 KB footer background use WebP copies in uploads/awivest-opt/ (only
+ *    when the copy exists, so nothing changes if the folder is missing).
+ * ---------------------------------------------------------------------------
+ */
+
+/**
+ * True for a visitor-facing legacy page view (not admin, AJAX or the Elementor editor).
+ *
+ * @return bool
+ */
+function awivest_legacy_is_front_view() {
+	if ( defined( 'AWIVEST_LEGACY_SPEED_OFF' ) && AWIVEST_LEGACY_SPEED_OFF ) {
+		return false;
+	}
+	if ( is_admin() || wp_doing_ajax() || isset( $_GET['elementor-preview'] ) || isset( $_GET['preview'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+		return false;
+	}
+	return awivest_legacy_is_request();
+}
+
+/**
+ * Source-path fragments of assets the legacy pages do not use.
+ *
+ * @param string $type script|style.
+ * @return string[]
+ */
+function awivest_legacy_unused_assets( $type ) {
+	if ( 'script' === $type ) {
+		$list = array(
+			'/woocommerce/assets/js/jquery-blockui/',
+			'/woocommerce/assets/js/frontend/add-to-cart-variation',
+			'/wp-includes/js/wp-util',
+			'/wp-includes/js/underscore',
+			'/woo-smart-quick-view/assets/libs/slick/',
+			'/woo-smart-quick-view/assets/libs/perfect-scrollbar/',
+			'/wp-includes/js/thickbox/',
+			'/awivest-investor-portal/assets/',
+		);
+	} else {
+		$list = array(
+			'/wp-includes/css/dist/',
+			'/timeline-event-history/',
+			'/woo-smart-quick-view/assets/libs/perfect-scrollbar/',
+			'/woo-smart-wishlist/assets/css/icons.css',
+			'/all-in-one-seo-pack/dist/Lite/assets/css/table-of-contents/',
+			'/awivest-investor-portal/assets/',
+			'/wp-includes/js/thickbox/',
+		);
+		if ( ! is_user_logged_in() ) {
+			$list[] = '/wp-includes/css/dashicons';
+		}
+	}
+	return (array) apply_filters( 'awivest_legacy_unused_assets', $list, $type );
+}
+
+/**
+ * Dequeue the unused assets from a dependency queue.
+ *
+ * @param WP_Dependencies $deps Scripts or styles.
+ * @param string          $type script|style.
+ */
+function awivest_legacy_trim_queue( $deps, $type ) {
+	if ( ! $deps || empty( $deps->queue ) ) {
+		return;
+	}
+	$patterns = awivest_legacy_unused_assets( $type );
+	foreach ( (array) $deps->queue as $handle ) {
+		if ( empty( $deps->registered[ $handle ] ) || ! is_string( $deps->registered[ $handle ]->src ) ) {
+			continue;
+		}
+		$src = $deps->registered[ $handle ]->src;
+		foreach ( $patterns as $pattern ) {
+			if ( '' !== $src && false !== strpos( $src, $pattern ) ) {
+				$deps->dequeue( $handle );
+				break;
+			}
+		}
+	}
+}
+
+/**
+ * Trim scripts and styles on legacy page views; runs before head and footer printing.
+ */
+function awivest_legacy_trim_assets() {
+	if ( ! awivest_legacy_is_front_view() ) {
+		return;
+	}
+	awivest_legacy_trim_queue( wp_scripts(), 'script' );
+	awivest_legacy_trim_queue( wp_styles(), 'style' );
+	awivest_legacy_fix_i18n();
+}
+add_action( 'wp_enqueue_scripts', 'awivest_legacy_trim_assets', 9999 );
+add_action( 'wp_print_styles', 'awivest_legacy_trim_assets', 0 );
+add_action( 'wp_print_scripts', 'awivest_legacy_trim_assets', 0 );
+add_action( 'wp_print_footer_scripts', 'awivest_legacy_trim_assets', 0 );
+
+/**
+ * Make the wp-i18n inline "after" code wait for the (deferred) library.
+ */
+function awivest_legacy_fix_i18n() {
+	$scripts = wp_scripts();
+	if ( empty( $scripts->registered['wp-i18n'] ) || empty( $scripts->registered['wp-i18n']->extra['after'] ) ) {
+		return;
+	}
+	$after = (array) $scripts->registered['wp-i18n']->extra['after'];
+	foreach ( $after as $i => $code ) {
+		if ( is_string( $code ) && '' !== trim( $code ) && false === strpos( $code, 'awivestI18nAfter' ) ) {
+			$after[ $i ] = '(function(){var awivestI18nAfter=function(){' . $code . "\n" . '};if(window.wp&&window.wp.i18n){awivestI18nAfter();}else{document.addEventListener("DOMContentLoaded",awivestI18nAfter);}})();';
+		}
+	}
+	$scripts->registered['wp-i18n']->extra['after'] = $after;
+}
+
+/**
+ * Optimised copies: original path (inside wp-content/uploads/) => file in uploads/awivest-opt/.
+ *
+ * @return array
+ */
+function awivest_legacy_image_map() {
+	return (array) apply_filters(
+		'awivest_legacy_image_map',
+		array(
+			'2025/12/Dr-Agnes.png'                   => 'Dr-Agnes-168.webp',
+			'2025/12/Monicah-Mwaniki.png'            => 'Monicah-Mwaniki-168.webp',
+			'2025/01/frank.png'                      => 'frank-168.webp',
+			'2025/11/tea.png'                        => 'tea-168.webp',
+			'2024/06/Dr.-Agnes-Adhiambo-Odinga.webp' => 'Dr.-Agnes-Adhiambo-Odinga-168.webp',
+		)
+	);
+}
+
+/**
+ * Rewrite the legacy page HTML (images only; markup and styles are unchanged).
+ *
+ * @param string $html Page HTML.
+ * @return string
+ */
+function awivest_legacy_filter_html( $html ) {
+	if ( ! is_string( $html ) || false === stripos( $html, '</head>' ) ) {
+		return $html;
+	}
+	$up_dir  = WP_CONTENT_DIR . '/uploads/awivest-opt/';
+	$up_url  = content_url( '/uploads/awivest-opt/' );
+
+	// 56px speaker thumbnails: 500px PNG/WebP originals -> 168px WebP (3x).
+	foreach ( awivest_legacy_image_map() as $orig => $opt ) {
+		if ( ! file_exists( $up_dir . $opt ) ) {
+			continue;
+		}
+		$html = preg_replace( '#(?:https?:)?//(?:www\.|staging\.)?awivest\.com/wp-content/uploads/' . preg_quote( $orig, '#' ) . '#', $up_url . $opt, $html );
+	}
+
+	// Konsal hero shape: hidden at every size (0x0) but fetched with high priority.
+	$html = preg_replace_callback(
+		'#<img\b[^>]*hero_bg_shape7_1\.jpg[^>]*>#i',
+		function ( $m ) {
+			$tag = str_replace( ' fetchpriority="high"', '', $m[0] );
+			return false === stripos( $tag, 'loading=' ) ? preg_replace( '#^<img\b#i', '<img loading="lazy"', $tag ) : $tag;
+		},
+		$html
+	);
+
+	$head = '';
+	// Hero background (the LCP element): start downloading it with the HTML.
+	if ( preg_match( '#class="th-hero-wrapper[^"]*"[^>]*#', $html ) && preg_match( '#background-image:url\(([^)\'"]+)\)[^"]*"\s+class="th-hero-wrapper#', $html, $m ) ) {
+		$head .= '<link rel="preload" as="image" href="' . esc_url( $m[1] ) . '" fetchpriority="high">' . "\n";
+	}
+	// Footer background (Elementor footer 2735): 527 KB PNG -> 68 KB WebP, same size and position.
+	if ( file_exists( $up_dir . 'footer_bg_6.webp' ) ) {
+		$head .= '<style id="awivest-legacy-opt">html body .elementor-2735 .elementor-element.elementor-element-5eddb98:not(.elementor-motion-effects-element-type-background){background-image:url("' . esc_url( $up_url . 'footer_bg_6.webp' ) . '")!important}</style>' . "\n";
+	}
+	if ( '' !== $head ) {
+		$html = preg_replace( '#(<head\b[^>]*>)#i', '$1' . "\n" . $head, $html, 1 );
+	}
+	return $html;
+}
+
+add_action(
+	'template_redirect',
+	function () {
+		if ( awivest_legacy_is_front_view() ) {
+			ob_start( 'awivest_legacy_filter_html' );
+		}
+	},
+	1
 );
