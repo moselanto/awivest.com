@@ -130,6 +130,12 @@ Likely causes (not yet proven):
 
 Do not purge the live page cache until this is resolved. The cached live HTML is saved as a reference in `docs/reference/live-cache-2026-12-01/`. Recovery options, in order: (1) an Elementor revision of 2447/3487 containing Konsal widgets; (2) the 2026-12-01 cPanel backup `12.1.2026_03-23-18` (taken before any rebuild work that day); (3) rebuild the two pages to match the reference HTML.
 
+## Deploy status (2026-12-02, 12:36 EAT)
+
+- **Child 1.3.0 is committed but NOT yet on staging.** Staging still runs 1.2.0. The deploy was blocked because the agent's browser tool hit its limit of 150 calls per rolling 30 days. No staging or live files changed in that attempt.
+- Also still pending on staging: deleting the files in `~/awivest-staging/wp-content/uploads/elementor/css/` and `~/awivest-staging/wp-content/cache/`. The Elementor CSS postmeta is already cleared.
+- Manual deploy (cPanel File Manager): rename `~/awivest-staging/wp-content/themes/awivest-child` to `awivest-child-backup-1.2.0`, upload and extract the 1.3.0 zip (built from this branch's `wp-content/themes/awivest-child`), then clear the two cache folders above. Never touch `~/public_html`.
+
 ## Next steps
 
 1. Deploy check: confirm staging has child 1.2.0, `mu-plugins/awivest-legacy-pages.php` and staging
