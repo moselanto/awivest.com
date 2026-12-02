@@ -68,6 +68,35 @@ Why staging showed unstyled pages and broken Conferences / Wealth Summit 25:
   `in/africa-women-investors-1b8951198`; YouTube and X also available). New mu-plugin
   `awivest-legacy-pages.php`. Staging guard 1.1.0.
 
+## Staging deploy and checks (2026-12-02, midday)
+
+Deployed to staging only (browser session in cPanel File Manager): child 1.2.0 (previous copy kept as
+`themes/awivest-child-backup-20261202`), `mu-plugins/awivest-legacy-pages.php`, staging guard 1.1.0.
+Staging `.htaccess` was also edited: HSTS line removed and staging.awivest.com exempted from the
+HTTP-to-HTTPS redirect. `~/public_html` (live) untouched.
+
+Server-side checks with curl over plain HTTP (all pass unless noted):
+- All nine pages return 200 over HTTP with no redirect, no HSTS, and a CSP without `upgrade-insecure-requests`.
+- No `https://staging` asset URLs; prototype.css/js and Konsal style.css/main.js load (200).
+- Seven prototype pages render with AWIVEST Child; Conferences and Wealth Summit 25 render with
+  Konsal (`wp-theme-konsal`, header `X-AWIVEST-Legacy-Theme: konsal`, 13 Konsal/konsal-core assets).
+- Gallery: no visitor note, no 2018 filter/block. Top bar links go to AWIVEST's Facebook,
+  Instagram and LinkedIn. Contact page has the WPForms form; portal page has the `awivest-form` form.
+- **NOT fixed: Conferences / Wealth Summit 25 content still differs from live.** Even under Konsal,
+  staging outputs zero `konsal*` widgets and 22 / 11 core `image-box` widgets titled "Your Name"
+  (live: zero image-box, full set of konsal widgets, plus Elementor templates 2484, 2689, 2735, 5040,
+  5041 that staging does not render). So the cause is no longer the theme: either the Konsal Core
+  plugin is inactive on staging, or the staging copy of pages 2447 (Conferences) and 3487 (Wealth
+  Summit 25) has different `_elementor_data` from live (older clone or edited). Next: in staging
+  wp-admin > Plugins confirm Konsal Core is active; if it is, export those two pages (and templates
+  2484, 2689, 2735, 5040, 5041) from live with Elementor > Templates or copy their `_elementor_data`
+  and `_elementor_page_settings` postmeta from the live DB, then regenerate Elementor CSS on staging.
+- Visual QA in a browser is still blocked: the agent's browser upgrades http:// navigations to
+  HTTPS itself (client-side HTTPS-first), and https://staging.awivest.com serves GoDaddy's "Coming
+  Soon" vhost with a `*.prod.phx3.secureserver.net` certificate. Fix: issue a certificate for
+  staging.awivest.com (cPanel SSL/TLS Status > AutoSSL, or GoDaddy support) and point its HTTPS
+  vhost at `~/awivest-staging`.
+
 ## Next steps
 
 1. Deploy check: confirm staging has child 1.2.0, `mu-plugins/awivest-legacy-pages.php` and staging
