@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 
 get_header();
 ?>
-<section class="page" id="gallery">
+<section class="page active" id="gallery">
 <div class="page-hero"><div class="wrap"><div class="crumb">Home / Past events / Photo gallery</div><div class="eyebrow">Moments & milestones</div><h1>Our journey,<br><span style="color:var(--plum)">in pictures.</span></h1><p>Highlights from AWIVEST summits, investor gatherings and community engagements.</p></div></div>
 <section class="section"><div class="wrap">
 <div class="filterbar"><button class="filter active" data-gallery-filter="all">All photos</button><button class="filter" data-gallery-filter="2020">2020 Minneapolis</button><button class="filter" data-gallery-filter="2019">2019</button><?php if ( $awivest_show_2018 ) : ?><button class="filter" data-gallery-filter="2018">2018</button><?php endif; ?></div>

@@ -198,6 +198,33 @@ Conferences / Wealth Summit 25 compared with live:
 - **Still different:** the Konsal Elementor header (template 2484: konsalheader, konsalmenuselect, one konsalbutton) and footer (template 2735: konsalfooterwidgets) do not render on staging. Staging shows Konsal's fallback `th-header header-default` and no footer. Live also outputs Redux's `redux-options-output` and `konsal_opt-dynamic-css`; staging outputs neither.
 - Likely cause: the Redux Framework plugin (installed on staging, 4.5.19) does not run there, so the Konsal options that pick header 2484 and footer 2735 and set the colours are not loaded. Fix: `awivest-legacy-pages.php` **1.2.0** also adds `redux-framework/redux-framework.php` to `active_plugins` in memory for the legacy pages. It needs to be uploaded to staging `mu-plugins/`, replacing 1.1.0.
 
+## Blank inner pages fix: child 1.3.2 (2026-12-02, 13:10 EAT)
+
+Owner report: the homepage looks right on staging but the inner pages show nothing.
+- Confirmed cause: `prototype.css` has `section.page{display:none}` and `section.page.active{display:block}`. That is the prototype's single-page switcher, where JS adds `.active` to the current section. In WordPress every page is its own template, and only `front-page.php` printed `class="page active"`. About, Contact, Events, Gallery, Investments and Investor Portal printed `class="page"`, so their whole content was hidden by CSS even though the HTML was complete (38-51 KB). curl checks could not see this because they read HTML, not rendered output.
+- Fix: those six templates now print `class="page active"`. Child 1.3.2. Deploy as before: rename the current theme folder to `awivest-child-backup-1.3.1`, upload and extract the 1.3.2 zip, then clear `uploads/elementor/css/` and `cache/`.
+- Lesson for QA: always check computed visibility, not just markup. A page is only verified when someone has seen it rendered.
+
+## Speed baseline (2026-12-02, 13:10 EAT, curl from the agent sandbox; not Lighthouse)
+
+| URL | TTFB | stylesheet tags | script tags |
+|---|---|---|---|
+| staging / | 0.81 s | 66 | 17 |
+| staging /about-us/ | 0.76 s | 58 | 16 |
+| staging /investments/ | 0.58 s | 54 | 16 |
+| live / | 1.38 s | 77 | 31 |
+| live /conferences/ | 0.61 s | 72 | 31 |
+
+The prototype pages need only `awivest-prototype` + `awivest-child` CSS and `prototype.js`, but they still load site-wide plugin assets: Elementor frontend and kit/post CSS (`elementor-post-2947`, `elementor-post-439`), WooCommerce inline CSS, `timeline-fontawosome`, global styles and block library. The heaviest theme images are `investments-bg-2.webp` (141 KB), `community-investment-discussion.webp` (76 KB) and `about-professional-woman.webp` (72 KB).
+
+Speed plan (next batch, target under 3 s fully loaded on mobile 4G and LCP under 2.5 s; check against the approach used in the owner's other repos: smilecommunitycentre.org, nurabeauty.co.ke, vtechaudio, sylviasdream.com, lightoffuturefoundation.org):
+1. Child theme asset trimmer: on prototype templates only, dequeue Elementor, WooCommerce, timeline and block-library assets. Keep WPForms on Contact and the portal plugin's assets on Investor Portal. Never touch the two Konsal pages.
+2. Preload the hero image and the main font; give the LCP image `fetchpriority="high"`; lazy-load everything below the fold; set width/height on every image.
+3. Recompress the three largest images (aim for 40-60 KB each) and serve responsive sizes.
+4. Inline critical CSS for the first screen and defer the rest; defer `prototype.js`.
+5. Page cache on for staging/live (Velocity already on live); long cache headers for theme assets; check Sucuri CDN settings.
+6. Measure with PageSpeed Insights / Lighthouse once staging has a certificate or the change is on live.
+
 ## Next steps
 
 1. Deploy check: confirm staging has child 1.2.0, `mu-plugins/awivest-legacy-pages.php` and staging
