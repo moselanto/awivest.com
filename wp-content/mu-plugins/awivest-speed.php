@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AWIVEST Speed (prototype pages)
  * Description: Removes stray resource preloads from pages rendered by AWIVEST Child. Velocity Accelerator injects ~30 rel=preload hints (block-editor, Elementor, WooCommerce, countdown, thickbox CSS and the old Konsal home banner), even though the child theme no longer loads those files. Preloads are fetched at high priority, so they compete with the real page. Conferences and Wealth Summit 25 (Konsal) are not touched.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: AWIVEST
  *
  * Install: wp-content/mu-plugins/. Off switch: define( 'AWIVEST_SPEED_OFF', true ).
@@ -44,6 +44,18 @@ function awivest_speed_filter_html( $html ) {
 	// Only pages rendered by AWIVEST Child (not the Konsal legacy pages).
 	if ( ! function_exists( 'get_stylesheet' ) || 'awivest-child' !== get_stylesheet() || false === strpos( $html, 'wp-child-theme-awivest-child' ) ) {
 		return $html;
+	}
+	// Inline jQuery snippets that plugins echo on every page (e.g. a schedule-table
+	// "Vanue" -> "Venue" fix meant for the Konsal pages) throw "jQuery is not defined"
+	// once the child theme stops loading jQuery. Drop them when the page has no jQuery.
+	if ( ! preg_match( '#<script\b[^>]*\bsrc=["\'][^"\']*/jquery(?:\.min)?\.js#i', $html ) ) {
+		$html = (string) preg_replace_callback(
+			'#<script\b(?![^>]*\bsrc=)(?![^>]*application/(?:ld\+)?json)[^>]*>(.*?)</script>\s*#is',
+			function ( $s ) {
+				return preg_match( '#\bjQuery\s*[(.]#', $s[1] ) ? '' : $s[0];
+			},
+			$html
+		);
 	}
 	return (string) preg_replace_callback(
 		'#<link\b[^>]*\brel=["\']preload["\'][^>]*>\s*#i',

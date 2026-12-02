@@ -41,6 +41,8 @@ See `docs/HANDOFF.md` for exactly where the prototype rebuild stands, what is de
 
 ## Log
 
+- 2026-12-02 (13:50 EAT): Deployed child 1.4.0 then **1.4.1**, `awivest-speed.php` 1.1.0 and `awivest-legacy-pages.php` 1.2.0 to STAGING (agent, cPanel). 1.4.1 = owner's hero/top-bar media queries, larger phone/email with SVG icons. Verified: 0 console errors on all 7 prototype pages (desktop + mobile), Konsal pages now include header/footer/colours. Details in `docs/HANDOFF.md` "Deployed and verified on staging".
+
 - 2026-12-02 (13:25 EAT): "Inner pages empty" report was the owner's browser showing cached 1.3.1 HTML (pages were sent with a 2-day `max-age`); the server and a headless render both show full pages. Child **1.4.0**: speed allowlist trimmer (`inc/performance.php`), hero preload, lazy-loading, three photos compressed by about half, HTML no-cache headers, section failsafe, mobile top bar, WPForms and portal styled like the prototype. New `mu-plugins/awivest-speed.php` 1.0.0 strips stray Velocity preloads. Rendered comparison vs the prototype, before/after numbers and the cross-repo technique table are in `docs/HANDOFF.md`. QA method now: headless Chromium in the agent sandbox (libs extracted to ~/libs without root). Not yet deployed.
 
 - 2026-12-01: Initial repo. Added the AWIVEST parent theme 1.0.0, AWIVEST Child 1.0.0 and AWIVEST Core 1.0.0. Hardened Investor Portal 2.11.7 to 2.12.0 and Calculator 1.3.0 to 1.3.1 (see `SECURITY-AUDIT.md`). Server snippets and the check script added. Nothing deployed to production yet.

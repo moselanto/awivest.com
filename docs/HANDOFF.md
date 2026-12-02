@@ -287,6 +287,16 @@ Before TTFB 0.72-0.91 s (uncached staging). Before figures count every CSS/JS/im
 3. Empty `uploads/elementor/css/` and `cache/`.
 4. In your own browser press Ctrl+Shift+R once (old HTML is cached for 2 days by the previous headers).
 
+## Deployed and verified on staging (2026-12-02, 13:50 EAT)
+
+Deployed by the agent in cPanel File Manager (staging only; `~/public_html` untouched): child 1.4.0 (backup `awivest-child-backup-1.3.2`), mu-plugins `awivest-speed.php` + `awivest-legacy-pages.php` 1.2.0, then child **1.4.1** (backup `awivest-child-backup-1.4.0`) and `awivest-speed.php` **1.1.0**; staging Velocity cache and Elementor CSS cleared each time.
+
+Verified (curl + headless Chromium against the live staging site):
+- All 7 prototype pages: 200, `Cache-Control: no-cache, must-revalidate, max-age=0`, content visible, no horizontal overflow, **0 console errors** at 1366x768, 1366x650 and 390x844. Home/About/Investments/Events/Gallery now load 2 stylesheets + 1 script (was 28-36 CSS + 11-18 JS); Contact keeps WPForms, Portal keeps portal assets.
+- Conferences / Wealth Summit 25: Konsal header (2484), footer (2735), Redux colours and 18 / 21 Konsal widgets all render, matching live. Legacy-pages 1.2.0 (Redux) fixed the missing header/footer.
+- 1.4.1 homepage (owner request): `@media (min-width:1000px) and (max-height:680px){.hero{padding:20px 0 9px}}` and `@media (min-width:1000px) and (max-height:820px){.topbar .wrap{padding:16px 0}}` added last in child.css (confirmed: hero 20px/9px at 650 px high, top bar 16px at 768 px high). Phone/email in the top bar 14.4 px (was 12.5 px), now `tel:`/`mailto:` links with 17 px SVG icons (were ☎/✉ text glyphs that rendered small/clipped); 15 px icons and 13.4 px text on mobile.
+- `awivest-speed.php` 1.1.0 also removes inline `jQuery(...)` snippets echoed by plugins on pages that no longer load jQuery (a "Vanue" fix for Konsal schedules threw `jQuery is not defined` on 5 pages after 1.4.0). jQuery is no longer printed on Home/About/Investments/Events/Gallery.
+
 ## Next steps
 
 1. Deploy check: confirm staging has child 1.2.0, `mu-plugins/awivest-legacy-pages.php` and staging
