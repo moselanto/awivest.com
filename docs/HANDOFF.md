@@ -175,6 +175,29 @@ The owner did steps 1-2 by hand. Verified with curl over HTTP:
 - About reads "Invest, Create Value, Build an Enduring Legacy."
 - Conferences carries `X-AWIVEST-Legacy-Theme: konsal` but still shows 0 Konsal widgets. Expected: `mu-plugins/awivest-legacy-pages.php` is still 1.0.0, and the Elementor CSS and cache folders are not yet cleared (steps 3-4).
 
+## Staging verification after manual steps 3-4 (2026-12-02, 13:00 EAT)
+
+The owner uploaded `awivest-legacy-pages.php` 1.1.0 and cleared the Elementor CSS and cache folders. Checked with curl over HTTP:
+
+| Page | Result |
+|---|---|
+| Home | 200 (a bare `/` with a query string 301s to itself with a slash, which is normal). AWIVEST Child. No "For Women. By Women.", headline present, Alternative Assets present |
+| About | 200, AWIVEST Child, "Invest, Create Value, Build an Enduring Legacy." |
+| Investments | 200, AWIVEST Child, 7 asset cards, Alternative Assets card and filter, new icon loads (200, 2.3 KB) |
+| Events | 200, AWIVEST Child |
+| Gallery | 200, AWIVEST Child, no visitor note, no 2018 block |
+| Contact | 200, AWIVEST Child, WPForms form present |
+| Investor Portal | 200, AWIVEST Child, portal form present |
+| Conferences | 200, Konsal (`X-AWIVEST-Legacy-Theme: konsal`), **14 Konsal widgets render** |
+| Wealth Summit 25 | 200, Konsal, **17 Konsal widgets render** |
+
+On every page: no HSTS, no `upgrade-insecure-requests`, no `https://staging` asset URLs, no PHP errors, no "Your Name". All 45 CSS/JS files sampled from Home, Investments and Conferences return 200.
+
+Conferences / Wealth Summit 25 compared with live:
+- Page body widgets now match live exactly: Conferences has konsalbanner, konsalbutton, konsalfeatures, konsalprice, konsalschedule x3, konsalsectiontitle x4, konsaltabbuilder, konsalteam, konsalvideo. Wealth Summit 25 has the same set with konsalschedule x6 and konsaltabbuilder x2, and no konsalprice. The schedule and tab templates (2689, 5040, 5041, 2703, 2704, 5051, 5324, 5327, 5333) render as on live. Konsal assets match: 20 on each side.
+- **Still different:** the Konsal Elementor header (template 2484: konsalheader, konsalmenuselect, one konsalbutton) and footer (template 2735: konsalfooterwidgets) do not render on staging. Staging shows Konsal's fallback `th-header header-default` and no footer. Live also outputs Redux's `redux-options-output` and `konsal_opt-dynamic-css`; staging outputs neither.
+- Likely cause: the Redux Framework plugin (installed on staging, 4.5.19) does not run there, so the Konsal options that pick header 2484 and footer 2735 and set the colours are not loaded. Fix: `awivest-legacy-pages.php` **1.2.0** also adds `redux-framework/redux-framework.php` to `active_plugins` in memory for the legacy pages. It needs to be uploaded to staging `mu-plugins/`, replacing 1.1.0.
+
 ## Next steps
 
 1. Deploy check: confirm staging has child 1.2.0, `mu-plugins/awivest-legacy-pages.php` and staging

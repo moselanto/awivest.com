@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AWIVEST Legacy Pages (Konsal)
  * Description: Renders /conferences/ and /wealth-summit-25/ with the old Konsal theme so they look exactly as they did before the AWIVEST Child switch. Every other page uses the active theme. No-op while Konsal itself is the active theme.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Author: AWIVEST
  *
  * Why: both pages are built from konsal-core Elementor widgets (konsalbanner,
@@ -187,9 +187,20 @@ add_action(
  * @return mixed
  */
 function awivest_legacy_active_plugins( $plugins ) {
-	$core = defined( 'AWIVEST_LEGACY_CORE_PLUGIN' ) ? (string) AWIVEST_LEGACY_CORE_PLUGIN : 'konsal-core/konsal-core.php';
-	if ( is_array( $plugins ) && awivest_legacy_is_request() && ! in_array( $core, $plugins, true ) && file_exists( WP_PLUGIN_DIR . '/' . $core ) ) {
-		$plugins[] = $core;
+	if ( ! is_array( $plugins ) || ! awivest_legacy_is_request() ) {
+		return $plugins;
+	}
+	// Redux Framework holds the Konsal options (konsal_opt): which Elementor header
+	// (2484) and footer (2735) to use, plus the konsal_opt-dynamic-css colours.
+	// Without it Konsal falls back to its default header and no footer (seen on
+	// staging 2026-12-02), so it is needed alongside Konsal Core.
+	$required = defined( 'AWIVEST_LEGACY_REQUIRED_PLUGINS' )
+		? array_filter( array_map( 'trim', explode( ',', (string) AWIVEST_LEGACY_REQUIRED_PLUGINS ) ) )
+		: array( 'redux-framework/redux-framework.php', 'konsal-core/konsal-core.php' );
+	foreach ( $required as $plugin ) {
+		if ( ! in_array( $plugin, $plugins, true ) && file_exists( WP_PLUGIN_DIR . '/' . $plugin ) ) {
+			$plugins[] = $plugin;
+		}
 	}
 	return $plugins;
 }
