@@ -167,6 +167,14 @@ Reference prototype: https://awivest.com/preview-d973dd74/ (single file, 10 sect
 - Update 12:40 EAT: deploy **1.3.1** (supersedes 1.3.0) and also upload `wp-content/mu-plugins/awivest-legacy-pages.php` 1.1.0 over the staging copy in `~/awivest-staging/wp-content/mu-plugins/`.
 - Manual deploy (cPanel File Manager): rename `~/awivest-staging/wp-content/themes/awivest-child` to `awivest-child-backup-1.2.0`, upload and extract the 1.3.1 zip (built from this branch's `wp-content/themes/awivest-child`), then clear the two cache folders above. Never touch `~/public_html`.
 
+## Manual deploy progress (2026-12-02, 12:53 EAT)
+
+The owner did steps 1-2 by hand. Verified with curl over HTTP:
+- `themes/awivest-child/style.css` reports Version 1.3.1, and `themes/awivest-child-backup-1.2.0/` exists.
+- The top bar has the four owner links (LinkedIn company page, Instagram, web.facebook, X).
+- About reads "Invest, Create Value, Build an Enduring Legacy."
+- Conferences carries `X-AWIVEST-Legacy-Theme: konsal` but still shows 0 Konsal widgets. Expected: `mu-plugins/awivest-legacy-pages.php` is still 1.0.0, and the Elementor CSS and cache folders are not yet cleared (steps 3-4).
+
 ## Next steps
 
 1. Deploy check: confirm staging has child 1.2.0, `mu-plugins/awivest-legacy-pages.php` and staging
