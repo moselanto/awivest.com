@@ -130,11 +130,42 @@ Likely causes (not yet proven):
 
 Do not purge the live page cache until this is resolved. The cached live HTML is saved as a reference in `docs/reference/live-cache-2026-12-01/`. Recovery options, in order: (1) an Elementor revision of 2447/3487 containing Konsal widgets; (2) the 2026-12-01 cPanel backup `12.1.2026_03-23-18` (taken before any rebuild work that day); (3) rebuild the two pages to match the reference HTML.
 
+## Correction: cache-bypass test and live data (2026-12-02, 12:40 EAT)
+
+This replaces the "Likely causes" in the section above. The "live is serving cached HTML" theory and the "do not purge the live cache" warning are **withdrawn**.
+
+Confirmed (curl against live, read only):
+- Plain request: `x-velocity-cache: HIT`, `x-sucuri-cache: HIT`, stamped `Cached by Velocity Accelerator 2026-12-01 18:41:25 UTC`, 18 Konsal widgets.
+- Random query string: no Velocity header or stamp, `x-sucuri-cache: MISS`, same 18 Konsal widgets.
+- Random query string plus a `wordpress_logged_in_*` cookie: `x-sucuri-cache: BYPASS`, no Velocity stamp, same 18 Konsal widgets.
+- `Cache-Control: no-cache` request: MISS, same Konsal markup.
+- So the bypass requests were rendered fresh by WordPress on live, and live genuinely renders Konsal widgets from its current database. Neither cache explains the Konsal markup.
+- After the live-to-staging copy, staging's page body output for Conferences is exactly live's non-Konsal widgets (1 heading, 2 spacers, text-editors), with no image-boxes and no "Your Name". The pre-copy staging backup had 33 image-boxes and "Your Name" 33 times. **So staging's `_elementor_data` really did differ from live before the copy, and the earlier "byte-identical" report was wrong.** The likeliest explanation is that the comparison read the staging database twice. Staging now holds live's data.
+
+Likely cause of what remains:
+- Konsal Core does not run on staging (missing from `active_plugins` at the last check, and no konsal-core assets in the HTML), so the Konsal widgets now in the data render as nothing. Fixed in code: `awivest-legacy-pages.php` 1.1.0 adds `konsal-core/konsal-core.php` to `active_plugins` in memory, for the two legacy pages only. The stored option is not changed. This is still to be deployed.
+
+Not done (needs phpMyAdmin, and the browser tool limit is reached): checking live `awivestfeatures2026` for duplicate `_elementor_data` rows on 2447/3487 and for revisions containing Konsal widgets. This is now low priority because live renders correctly from its own data.
+
+## Prototype vs staging (2026-12-02, 12:40 EAT)
+
+Reference prototype: https://awivest.com/preview-d973dd74/ (single file, 10 sections).
+- CSS: the prototype's `<style>` (74 KB without embedded images) matches `assets/css/prototype.css`. Similarity is 0.998; the only differences are the header comment and the `.page` → `section.page` scoping.
+- Text, word for word, prototype section vs staging page: Home 410/410 identical, About 213/213 identical, Investments 323/323 identical (only `&amp;` vs `&`), Events 112/112 identical.
+- Intentional differences: Gallery (prototype note and empty 2018 block removed at the owner's request), Contact (real WPForms form 3358 replaces the prototype's demo form), Investor Portal (the real portal plugin replaces the prototype's demo login), About purpose (1.3.0 uses the docx wording "Invest, Create Value, Build an Enduring Legacy."; the prototype still says "Invest, Create Value and Enduring Legacy."), Alternative Assets icon (1.3.0).
+- Not ported, by design: the prototype's Conferences and Wealth Summit sections. Those two URLs keep the live Konsal pages. The prototype's "News" section lives on the Investments page.
+
+## Child 1.3.1 (2026-12-02)
+
+- Social links confirmed by the owner: LinkedIn https://www.linkedin.com/company/africa-women-investors/, Instagram https://www.instagram.com/africawomeninvestor/, X https://x.com/Awivest1, Facebook https://web.facebook.com/africanwomeninvestors/. An "X" link is added to the top bar after Facebook.
+- `awivest-legacy-pages.php` 1.1.0: Konsal Core forced on for the legacy pages (see above).
+
 ## Deploy status (2026-12-02, 12:36 EAT)
 
 - **Child 1.3.0 is committed but NOT yet on staging.** Staging still runs 1.2.0. The deploy was blocked because the agent's browser tool hit its limit of 150 calls per rolling 30 days. No staging or live files changed in that attempt.
 - Also still pending on staging: deleting the files in `~/awivest-staging/wp-content/uploads/elementor/css/` and `~/awivest-staging/wp-content/cache/`. The Elementor CSS postmeta is already cleared.
-- Manual deploy (cPanel File Manager): rename `~/awivest-staging/wp-content/themes/awivest-child` to `awivest-child-backup-1.2.0`, upload and extract the 1.3.0 zip (built from this branch's `wp-content/themes/awivest-child`), then clear the two cache folders above. Never touch `~/public_html`.
+- Update 12:40 EAT: deploy **1.3.1** (supersedes 1.3.0) and also upload `wp-content/mu-plugins/awivest-legacy-pages.php` 1.1.0 over the staging copy in `~/awivest-staging/wp-content/mu-plugins/`.
+- Manual deploy (cPanel File Manager): rename `~/awivest-staging/wp-content/themes/awivest-child` to `awivest-child-backup-1.2.0`, upload and extract the 1.3.1 zip (built from this branch's `wp-content/themes/awivest-child`), then clear the two cache folders above. Never touch `~/public_html`.
 
 ## Next steps
 

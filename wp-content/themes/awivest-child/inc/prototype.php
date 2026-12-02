@@ -105,8 +105,8 @@ function awivest_child_link( $key, $classes = '', $mark_current = true ) {
 
 /**
  * AWIVEST social profile URLs (unescaped; escape on output).
- * Facebook, Instagram, YouTube and X are the links the old Konsal site used;
- * LinkedIn is the account AWIVEST posts from. Override with the
+ * LinkedIn, Instagram, Facebook and X confirmed by the owner on 2026-12-02;
+ * YouTube is the link the old Konsal site used. Override with the
  * 'awivest_child_social_urls' filter.
  *
  * @param string $network linkedin|instagram|facebook|youtube|x.
@@ -116,9 +116,9 @@ function awivest_child_social_url( $network ) {
 	$urls = (array) apply_filters(
 		'awivest_child_social_urls',
 		array(
-			'linkedin'  => 'https://www.linkedin.com/in/africa-women-investors-1b8951198/',
+			'linkedin'  => 'https://www.linkedin.com/company/africa-women-investors/',
 			'instagram' => 'https://www.instagram.com/africawomeninvestor/',
-			'facebook'  => 'https://www.facebook.com/africanwomeninvestors/',
+			'facebook'  => 'https://web.facebook.com/africanwomeninvestors/',
 			'youtube'   => 'https://www.youtube.com/@africanwomeninvestors5417',
 			'x'         => 'https://x.com/Awivest1',
 		)

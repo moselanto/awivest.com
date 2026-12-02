@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AWIVEST Legacy Pages (Konsal)
  * Description: Renders /conferences/ and /wealth-summit-25/ with the old Konsal theme so they look exactly as they did before the AWIVEST Child switch. Every other page uses the active theme. No-op while Konsal itself is the active theme.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: AWIVEST
  *
  * Why: both pages are built from konsal-core Elementor widgets (konsalbanner,
@@ -175,3 +175,22 @@ add_action(
 		}
 	}
 );
+
+/**
+ * Konsal Core must be loaded wherever the legacy pages render: its widgets
+ * (konsalbanner, konsalteam, konsalschedule, konsaltabbuilder, konsalheader ...)
+ * and the header/footer/tab-builder templates only exist when it runs. On
+ * staging it was found missing from active_plugins on 2026-12-02, so for legacy
+ * requests only it is added to the list in memory (the stored option is not changed).
+ *
+ * @param mixed $plugins Active plugins option.
+ * @return mixed
+ */
+function awivest_legacy_active_plugins( $plugins ) {
+	$core = defined( 'AWIVEST_LEGACY_CORE_PLUGIN' ) ? (string) AWIVEST_LEGACY_CORE_PLUGIN : 'konsal-core/konsal-core.php';
+	if ( is_array( $plugins ) && awivest_legacy_is_request() && ! in_array( $core, $plugins, true ) && file_exists( WP_PLUGIN_DIR . '/' . $core ) ) {
+		$plugins[] = $core;
+	}
+	return $plugins;
+}
+add_filter( 'option_active_plugins', 'awivest_legacy_active_plugins' );
