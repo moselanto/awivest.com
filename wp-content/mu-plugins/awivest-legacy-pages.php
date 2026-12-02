@@ -205,3 +205,52 @@ function awivest_legacy_active_plugins( $plugins ) {
 	return $plugins;
 }
 add_filter( 'option_active_plugins', 'awivest_legacy_active_plugins' );
+
+/**
+ * Elementor CSS self-heal (1.3.0).
+ *
+ * Elementor writes each page/template's CSS to uploads/elementor/css/post-{id}.css
+ * and records that in the `_elementor_css` post meta. If the files are deleted
+ * (cache clean-up) but the meta still says "file", Elementor keeps linking to the
+ * missing files and never rebuilds them: on staging 2026-12-02 every post-*.css for
+ * Conferences / Wealth Summit 25 returned 404, so banners showed as flat pink blocks
+ * and the header/footer lost their styling. On legacy page views this removes the
+ * stale meta for any missing file, so Elementor regenerates it in the same request.
+ */
+function awivest_legacy_heal_elementor_css() {
+	if ( ! awivest_legacy_is_request() ) {
+		return;
+	}
+	global $wpdb;
+	$uploads = wp_upload_dir( null, false );
+	if ( empty( $uploads['basedir'] ) ) {
+		return;
+	}
+	$dir = trailingslashit( $uploads['basedir'] ) . 'elementor/css/';
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$ids = $wpdb->get_col( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_elementor_css'" );
+	foreach ( (array) $ids as $id ) {
+		$id   = absint( $id );
+		$meta = get_post_meta( $id, '_elementor_css', true );
+		if ( $id && is_array( $meta ) && isset( $meta['status'] ) && 'file' === $meta['status'] && ! file_exists( $dir . 'post-' . $id . '.css' ) ) {
+			delete_post_meta( $id, '_elementor_css' );
+		}
+	}
+}
+add_action( 'wp', 'awivest_legacy_heal_elementor_css', 1 );
+
+/**
+ * Legacy pages are revalidated by browsers on every visit (same rule as the
+ * AWIVEST Child pages). They used to be sent with a 2-day max-age, so a browser
+ * could keep showing an old broken copy long after a fix.
+ */
+add_action(
+	'send_headers',
+	function () {
+		if ( awivest_legacy_is_request() && ! is_admin() && ! headers_sent() ) {
+			header( 'Cache-Control: no-cache, must-revalidate, max-age=0', true );
+			header( 'Expires: ' . gmdate( 'D, d M Y H:i:s', time() - 60 ) . ' GMT', true );
+		}
+	},
+	20
+);

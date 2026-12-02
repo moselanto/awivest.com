@@ -147,3 +147,84 @@ function awivest_child_html_cache_headers() {
 	header( 'Expires: ' . gmdate( 'D, d M Y H:i:s', time() - 60 ) . ' GMT', true );
 }
 add_action( 'template_redirect', 'awivest_child_html_cache_headers', 1 );
+
+/*
+ * ---------------------------------------------------------------------------
+ * 1.5.0: critical CSS, async full CSS, Speculation Rules.
+ * Build: python3 scripts/build-assets.py (writes assets/build/critical-*.min.css
+ * and assets/css/*.min.css). Off switches: 'awivest_child_critical_css' and
+ * 'awivest_child_speculation_rules' filters.
+ * ---------------------------------------------------------------------------
+ */
+
+/**
+ * Path of the critical CSS file for this page, or '' when not used.
+ *
+ * @return string
+ */
+function awivest_child_critical_file() {
+	$key = awivest_child_speed_key();
+	if ( '' === $key || is_user_logged_in() || ! apply_filters( 'awivest_child_critical_css', true ) ) {
+		return '';
+	}
+	$file = get_stylesheet_directory() . '/assets/build/critical-' . ( 'home' === $key ? 'home' : 'inner' ) . '.min.css';
+	return file_exists( $file ) ? $file : '';
+}
+
+/**
+ * Inline the above-the-fold CSS in <head> (before any stylesheet link).
+ */
+function awivest_child_print_critical_css() {
+	$file = awivest_child_critical_file();
+	if ( '' === $file ) {
+		return;
+	}
+	$css = (string) file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	$css = str_replace( array( "url('../img/", 'url("../img/', 'url(../img/' ), array( "url('" . get_stylesheet_directory_uri() . '/assets/img/', 'url("' . get_stylesheet_directory_uri() . '/assets/img/', 'url(' . get_stylesheet_directory_uri() . '/assets/img/' ), $css );
+	echo '<style id="awivest-critical-css">' . $css . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- theme-built CSS file.
+}
+add_action( 'wp_head', 'awivest_child_print_critical_css', 2 );
+
+/**
+ * Load the full prototype/child stylesheets without blocking the first paint
+ * when the critical CSS is inlined (noscript fallback keeps them for no-JS).
+ *
+ * @param string $tag    Link tag.
+ * @param string $handle Style handle.
+ * @return string
+ */
+function awivest_child_async_styles( $tag, $handle ) {
+	if ( ! in_array( $handle, array( 'awivest-prototype', 'awivest-child' ), true ) || '' === awivest_child_critical_file() ) {
+		return $tag;
+	}
+	$async = preg_replace( '/\smedia=([\'"])[^\'"]*\1/', ' media="print" onload="this.media=\'all\'"', $tag, 1 );
+	return $async . '<noscript>' . trim( $tag ) . '</noscript>' . "\n";
+}
+add_filter( 'style_loader_tag', 'awivest_child_async_styles', 10, 2 );
+
+/**
+ * Speculation Rules: prerender same-site pages on hover/press (moderate eagerness),
+ * so moving between pages is near-instant in Chromium browsers. Login, portal,
+ * admin, query-string and external links are excluded.
+ */
+function awivest_child_speculation_rules() {
+	if ( '' === awivest_child_speed_key() || is_user_logged_in() || ! apply_filters( 'awivest_child_speculation_rules', true ) ) {
+		return;
+	}
+	$rules = array(
+		'prerender' => array(
+			array(
+				'where'     => array(
+					'and' => array(
+						array( 'href_matches' => '/*' ),
+						array( 'not' => array( 'href_matches' => array( '/wp-admin/*', '/wp-login.php*', '/wp-json/*', '/wp-content/*', '/investor-portal/*', '/*\\?*', '/*logout*' ) ) ),
+						array( 'not' => array( 'selector_matches' => '[rel~=nofollow], [target=_blank], .no-prerender' ) ),
+					),
+				),
+				'eagerness' => 'moderate',
+			),
+		),
+	);
+	echo '<script type="speculationrules">' . wp_json_encode( $rules, JSON_UNESCAPED_SLASHES ) . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput
+}
+add_action( 'wp_footer', 'awivest_child_speculation_rules', 99 );

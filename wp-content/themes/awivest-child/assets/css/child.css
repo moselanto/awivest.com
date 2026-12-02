@@ -179,3 +179,10 @@ section.page { display: block; }
     padding-bottom: 16px;
   }
 }
+
+/* 1.5.0: responsive investment card photos (cards are at most ~420px wide). */
+#assetGrid .card:nth-child(1) .asset-icon,
+#assetGrid .card:nth-child(5) .asset-icon,
+.asset-icon { background-image: image-set(url('../img/investments-bg-1-640.webp') 1x, url('../img/investments-bg-1-1100.webp') 2x); }
+#assetGrid .card:nth-child(2) .asset-icon,
+#assetGrid .card:nth-child(4) .asset-icon { background-image: image-set(url('../img/investments-bg-2-640.webp') 1x, url('../img/investments-bg-2-1100.webp') 2x); }

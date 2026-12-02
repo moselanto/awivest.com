@@ -172,7 +172,7 @@ function awivest_child_asset_version( $relative ) {
  * Prototype stylesheet (site-wide, after the parent) and deferred footer script.
  */
 function awivest_child_prototype_assets() {
-	$css  = '/assets/css/prototype.css';
+	$css  = file_exists( get_stylesheet_directory() . '/assets/css/prototype.min.css' ) && ! ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) ? '/assets/css/prototype.min.css' : '/assets/css/prototype.css';
 	$js   = '/assets/js/prototype.js';
 	$uri  = get_stylesheet_directory_uri();
 	$deps = array();

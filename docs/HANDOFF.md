@@ -297,6 +297,42 @@ Verified (curl + headless Chromium against the live staging site):
 - 1.4.1 homepage (owner request): `@media (min-width:1000px) and (max-height:680px){.hero{padding:20px 0 9px}}` and `@media (min-width:1000px) and (max-height:820px){.topbar .wrap{padding:16px 0}}` added last in child.css (confirmed: hero 20px/9px at 650 px high, top bar 16px at 768 px high). Phone/email in the top bar 14.4 px (was 12.5 px), now `tel:`/`mailto:` links with 17 px SVG icons (were ☎/✉ text glyphs that rendered small/clipped); 15 px icons and 13.4 px text on mobile.
 - `awivest-speed.php` 1.1.0 also removes inline `jQuery(...)` snippets echoed by plugins on pages that no longer load jQuery (a "Vanue" fix for Konsal schedules threw `jQuery is not defined` on 5 pages after 1.4.0). jQuery is no longer printed on Home/About/Investments/Events/Gallery.
 
+## Child 1.5.0, legacy-pages 1.3.0, staging .htaccess (2026-12-02, 14:30 EAT)
+
+Deployed to STAGING by the agent (cPanel; `~/public_html` untouched). Backups: `themes/awivest-child-backup-1.4.1`, `~/awivest-staging/.htaccess.bak-20261202`.
+
+- **Critical CSS** (Smile `build-critical-css.py` approach, new `scripts/build-assets.py`): `assets/build/critical-home.min.css` (24.8 KB) and `critical-inner.min.css` (18.3 KB) are inlined in `<head>`; prototype/child CSS load with `media="print" onload` and a `<noscript>` fallback. Skipped for logged-in users. Off switch: `awivest_child_critical_css` filter.
+- **Minified CSS**: `prototype.min.css` (68.5 KB, from 74.6 KB) and `child.min.css` (9.6 KB, from 13.1 KB), used unless `SCRIPT_DEBUG`. Rebuild with `python3 scripts/build-assets.py` after any CSS change.
+- **Speculation Rules**: moderate-eagerness prerender of same-site links; excludes admin, login, wp-json, wp-content, investor portal, query strings, logout, `_blank` and nofollow links. Off switch: `awivest_child_speculation_rules`.
+- **Responsive images**: -640 and -1100 WebP for investments-bg-1, investments-bg-2, community-investment-discussion and about-professional-woman. `srcset`/`sizes` on the two content photos; `image-set()` 1x/2x for the investment card backgrounds.
+- **Staging .htaccess**: Smile's compression and cache block (`docs/server/htaccess-performance.conf`) pasted above `# BEGIN WordPress`, plus `ExpiresByType text/html "access plus 0 seconds"` inside Velocity's mod_expires block. Confirmed: all 9 pages return `Cache-Control: no-cache, must-revalidate, max-age=0` with gzip; theme CSS returns `public, max-age=31536000, immutable`.
+- **Incident (fixed in about 10 minutes):** the srcset edit left `\'` in three templates, so Home, About and Events returned HTTP 500 on staging. Hot-fixed by re-uploading the three files; all 9 pages returned 200 after that. Lesson: there is no PHP in the agent sandbox, so every PHP edit must be curl-checked on staging immediately after upload.
+
+**Conferences / Wealth Summit 25 fix (legacy-pages 1.3.0):** the owner's 14:06 captures showed Konsal's fallback header, the "Themeholy" footer and flat pink blocks. Confirmed causes:
+- Every Elementor CSS file for those pages (post-2447/3487/2484/2735/2947/5040/5041/5051/5324/5327/5333 and others) returned 404. The files had been deleted, but the `_elementor_css` meta still said "file", so Elementor never rebuilt them.
+- The pages still sent HTML with a 2-day browser cache, so browsers kept the older broken copy.
+
+Fix: legacy-pages 1.3.0 removes stale `_elementor_css` meta for missing files on legacy page views (Elementor rebuilds them in the same request), and sends no-cache headers. Verified: all of those CSS files now return 200. The pages render the AWIVEST Elementor header, the hero banners and the countdown like live, with 18 / 21 Konsal widgets and no "Themeholy" text. **Never delete `uploads/elementor/css/` again without this plugin in place.**
+
+Before (1.4.1) vs after (1.5.0) on staging, headless Chromium. Mobile = 390x844 with 150 ms latency, 1.6 Mbps and 4x CPU throttling (Lighthouse-like); desktop is unthrottled. Times in ms.
+
+| Page | Mobile FCP | Mobile LCP | Mobile load | Desktop FCP/LCP |
+|---|---|---|---|---|
+| Home | 1324 -> 960 | 1340 -> 960 | 1329 -> 1373 | 1024 -> 1060 / 1024 -> 1144 |
+| About | 1308 -> 956 | 1320 -> 1308 | 1362 -> 1286 | 988 -> 812 / 988 -> 812 |
+| Investments | 1448 -> 876 | 1448 -> 876 | 1481 -> 1243 | 1380 -> 896 / 1380 -> 896 |
+| Events | 1448 -> 884 | 1460 -> 1476 | 1514 -> 1526 | 904 -> 800 / 904 -> 800 |
+| Gallery | 1308 -> 932 | 1308 -> 1388 | 1361 -> 2015 | 1068 -> 940 / 1068 -> 988 |
+| Contact | 1524 -> 1084 | 1524 -> 1084 | 2414 -> 2522 | 1072 -> 944 / 1072 -> 944 |
+| Portal | 1752 -> 1348 | 1752 -> 1520 | 1778 -> 1484 | 992 -> not measured |
+| Conferences (Konsal) | 4096 -> 4680 | 7508 -> 7048 | 12992 -> 15602 | not measured |
+| Wealth Summit 25 (Konsal) | 6524 -> 4648 | 10648 -> 7136 | 16933 -> 16120 | not measured |
+
+- All 7 prototype pages now reach first paint in under 1.4 s and LCP in under 1.6 s on throttled mobile. CLS is 0 on mobile; on desktop, Home 0.007 and Contact 0.028 (Contact: the WPForms block shifts when the async CSS arrives, so its rules should move into critical CSS).
+- Staging TTFB is 0.7-0.95 s with no page cache, so live (Velocity) should be faster.
+- Gallery load rose because Speculation Rules/lazy images are fetched after onload; LCP is unaffected.
+- The two Konsal pages are 2.3-2.9 MB with LCP around 7 s on mobile, plus a pre-existing `wp is not defined` error. They are kept as-is by decision, but they are the slowest pages on the site.
+
 ## Next steps
 
 1. Deploy check: confirm staging has child 1.2.0, `mu-plugins/awivest-legacy-pages.php` and staging
