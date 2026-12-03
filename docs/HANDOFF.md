@@ -409,6 +409,38 @@ Still heavy on the Konsal pages, left alone to keep the look:
   - Differing pixels: Conferences 56 on desktop and 774 on mobile; Wealth Summit 25 215 on desktop and 243 on mobile.
   - Icons and the footer match live.
 
+## PR #1 merged; 'wp is not defined' root cause; legacy-pages 1.6.0 on staging (2026-12-03, 22:30 EAT)
+
+- **PR #1 merged** into main with a normal merge commit: `ff2f941f2a179ec4f157ea52f3d1d9a4a80ab550`. The tag `live-2026-12-<day>` is still waiting for the real go-live date.
+
+**`wp is not defined` on live (read-only investigation)**
+
+Confirmed:
+- The error is thrown by the inline script `wp-i18n-js-after` (`wp.i18n.setLocaleData({'text direction\u0004ltr':['ltr']})`). It is the only inline script on these pages that uses `wp.`.
+- Live HTML loads `hooks.min.js` and `i18n.min.js` with `defer`, but the inline "after" script has no `defer`, so it runs before `window.wp` exists.
+- On live, 30 of 31 script tags are deferred; only jQuery is not. Velocity is active (`data-vela` attributes and the Velocity CSS cache).
+- Staging does not throw because legacy-pages 1.4.0+ makes that inline code wait for DOMContentLoaded.
+- No visible effect. After load on live: `wp.i18n` and `wp.hooks` exist, `isRTL()` is false, the page direction is ltr, Elementor Pro has initialised, tab switching works and the countdown is present. Live and staging screenshots match.
+
+Likely, not confirmed:
+- Velocity's "defer JavaScript" option adds the `defer`. WordPress core keeps scripts that have inline "after" code blocking. Velocity's settings were not inspected.
+- The only lost effect is the LTR locale data, which is already WordPress's default. It would only matter for an RTL language.
+
+**Staging legacy-pages 1.6.0**
+- Backup: `mu-plugins/awivest-legacy-pages.php.bak-1.5.0`.
+- The speaker thumbnails use the original images again (the image map is empty by default).
+- Konsal's `fontawesome.min.css` is swapped for `uploads/awivest-opt/fa/fontawesome.min.css`. In the copy, the Pro 300/400/900 faces have a unicode-range that excludes the 18 icons, and three subset faces cover those 18.
+
+Result:
+- Screenshots match live: Conferences 0 / 0 differing pixels (desktop / mobile), Wealth Summit 25 1 / 37.
+- **But the full Font Awesome fonts (1,045 KB) are still downloaded.**
+- Confirmed cause: Velocity's combined CSS (`cache/velocity/assets/css-*.css`) still contains Konsal's original Font Awesome rules with no unicode-range. It sits later in the page, so its full faces win.
+
+Test results (browser-side only, nothing deployed):
+- Removing those three rules from the Velocity file leaves only the 6 KB subsets downloading.
+- Dropping the whole Velocity file also fixes the fonts but changes the look (5,000-21,000 differing pixels), so that is rejected.
+- Moving the subset stylesheet after Velocity's file works on Conferences: 0 differing pixels and only the 6 KB fonts. Wealth Summit 25 still pulls the full fonts, so it probably renders at least one icon outside the 18. This needs another audit.
+
 ## Next steps
 
 1. Deploy check: confirm staging has child 1.2.0, `mu-plugins/awivest-legacy-pages.php` and staging
