@@ -393,6 +393,22 @@ Still heavy on the Konsal pages, left alone to keep the look:
 - WPForms runs from `plugins/wpforms`.
 - Live runs Velocity behind Sucuri. Live HTML is still sent with `max-age=172800`.
 
+## legacy-pages 1.5.0 (Font Awesome subset), staging footer menu, live Events draft (2026-12-03, 21:00 EAT)
+
+- **Live:** Events page created as a **Draft**: ID 5487, slug `events`. Publish it at go-live. Nothing else on live was changed.
+- **PR #1 is NOT merged.** The GitHub tools cannot merge, and the browser GitHub sign-in prompt expired twice. The tag `live-2026-12-<day>` is waiting for the actual go-live date; the owner's message still had a "[date]" placeholder.
+- **Staging legacy-pages 1.5.0:**
+  - Adds `@font-face` rules for "Font Awesome 6 Pro" 300/400/900, limited by `unicode-range` to the 18 icons the two pages use (U+E09F, E1CF, F002, F00D, F058, F062, F067, F073, F095, F0C6, F0C9, F105, F106, F107, F2B6, F324, F3C5, F8CB).
+  - The subset files are in `uploads/awivest-opt/fa/` (6 KB in total). The rules are printed before `</body>`.
+  - Backup: `mu-plugins/awivest-legacy-pages.php.bak-1.4.0`.
+  - **Result: the subset files load, but Chrome still downloads the three full fonts (1,045 KB), so there is no saving yet.** Konsal's full faces have no unicode-range.
+  - Proposed fix: serve a copy of Konsal's fontawesome.min.css on these two pages, in which the full faces get a unicode-range that excludes the 18 icons.
+- **Staging footer:** the Useful Links menu item 4184 ("Wealth Summit 25") was set to `draft` in the staging database (`awiveststaging2026`, prefix `wp_`). To undo it, set it back to `publish`. Staging page heights now equal live: 9689 / 5314 px on desktop and 22133 / 10409 px on mobile.
+- **Pixel compare (staging vs live):**
+  - Remaining differences are only in the speaker thumbnails. legacy-pages 1.4.0 serves 168px WebP copies, which resample slightly differently at 56px.
+  - Differing pixels: Conferences 56 on desktop and 774 on mobile; Wealth Summit 25 215 on desktop and 243 on mobile.
+  - Icons and the footer match live.
+
 ## Next steps
 
 1. Deploy check: confirm staging has child 1.2.0, `mu-plugins/awivest-legacy-pages.php` and staging

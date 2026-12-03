@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AWIVEST Legacy Pages (Konsal)
  * Description: Renders /conferences/ and /wealth-summit-25/ with the old Konsal theme so they look exactly as they did before the AWIVEST Child switch. Every other page uses the active theme. No-op while Konsal itself is the active theme.
- * Version: 1.4.0
+ * Version: 1.5.0
  * Author: AWIVEST
  *
  * Why: both pages are built from konsal-core Elementor widgets (konsalbanner,
@@ -270,6 +270,7 @@ add_action(
  *    lazy; the hero background is preloaded; 56px speaker thumbnails and the
  *    527 KB footer background use WebP copies in uploads/awivest-opt/ (only
  *    when the copy exists, so nothing changes if the folder is missing).
+ *  - 1.5.0: Font Awesome subset (18 icons, 6 KB) via unicode-range, full fonts kept as fallback.
  * ---------------------------------------------------------------------------
  */
 
@@ -439,6 +440,24 @@ function awivest_legacy_filter_html( $html ) {
 	if ( file_exists( $up_dir . 'footer_bg_6.webp' ) ) {
 		$head .= '<style id="awivest-legacy-opt">html body .elementor-2735 .elementor-element.elementor-element-5eddb98:not(.elementor-motion-effects-element-type-background){background-image:url("' . esc_url( $up_url . 'footer_bg_6.webp' ) . '")!important}</style>' . "\n";
 	}
+	// 1.5.0: Font Awesome subset. The two pages use 18 icons, but Konsal loads three full
+	// Font Awesome 6 Pro weights (1,045 KB). Same-family faces limited by unicode-range
+	// to those 18 icons (6 KB in total) are declared last in the document, so the browser
+	// uses them; any other icon still falls back to Konsal's full font files.
+	if ( file_exists( $up_dir . 'fa/fa-solid-900.woff2' ) && false !== stripos( $html, '</body>' ) ) {
+		$range = (string) apply_filters( 'awivest_legacy_fa_unicode_range', 'U+E09F,U+E1CF,U+F002,U+F00D,U+F058,U+F062,U+F067,U+F073,U+F095,U+F0C6,U+F0C9,U+F105,U+F106,U+F107,U+F2B6,U+F324,U+F3C5,U+F8CB' );
+		$faces = '';
+		foreach ( array( 'fa-light-300' => 300, 'fa-regular-400' => 400, 'fa-solid-900' => 900 ) as $file => $weight ) {
+			if ( file_exists( $up_dir . 'fa/' . $file . '.woff2' ) ) {
+				$faces .= '@font-face{font-family:"Font Awesome 6 Pro";font-style:normal;font-weight:' . $weight . ';font-display:block;src:url("' . esc_url( $up_url . 'fa/' . $file . '.woff2' ) . '") format("woff2");unicode-range:' . $range . '}';
+			}
+		}
+		if ( '' !== $faces ) {
+			$pos  = strripos( $html, '</body>' );
+			$html = substr_replace( $html, '<style id="awivest-fa-subset">' . $faces . '</style>' . "\n", $pos, 0 );
+		}
+	}
+
 	if ( '' !== $head ) {
 		$html = preg_replace( '#(<head\b[^>]*>)#i', '$1' . "\n" . $head, $html, 1 );
 	}
