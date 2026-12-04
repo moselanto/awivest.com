@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AWIVEST Legacy Pages (Konsal)
  * Description: Renders /conferences/ and /wealth-summit-25/ with the old Konsal theme so they look exactly as they did before the AWIVEST Child switch. Every other page uses the active theme. No-op while Konsal itself is the active theme.
- * Version: 1.6.0
+ * Version: 1.6.1
  * Author: AWIVEST
  *
  * Why: both pages are built from konsal-core Elementor widgets (konsalbanner,
@@ -457,6 +457,26 @@ function awivest_legacy_filter_html( $html ) {
 
 	if ( '' !== $head ) {
 		$html = preg_replace( '#(<head\b[^>]*>)#i', '$1' . "\n" . $head, $html, 1 );
+	}
+
+	// 1.6.1: Velocity Accelerator combines the *registered* Konsal fontawesome.min.css (its
+	// original file, with full-range Pro faces) into cache/velocity/assets/css-*.css, which is
+	// printed after our copy, so its full faces won and Chrome fetched the 1,045 KB fonts.
+	// This buffer runs after Velocity's optimiser and before its page cache is written, so the
+	// copy's <link> is moved to directly after Velocity's combined stylesheet (still in <head>,
+	// still render-blocking). Later @font-face rules take precedence, so only the 6 KB subsets
+	// load. No Velocity link or no copy link: nothing changes.
+	if ( preg_match( '#<link\b[^>]*awivest-opt/fa/fontawesome\.min\.css[^>]*>\s*#i', $html, $fa, PREG_OFFSET_CAPTURE )
+		&& preg_match_all( '#<link\b[^>]*rel=["\']stylesheet["\'][^>]*cache/velocity/assets/css-[a-f0-9]+\.css[^>]*>(?:\s*<noscript>.*?</noscript>)?#is', $html, $vc, PREG_OFFSET_CAPTURE )
+	) {
+		$last = end( $vc[0] );
+		$end  = $last[1] + strlen( $last[0] );
+		$tag  = trim( $fa[0][0] );
+		if ( $fa[0][1] < $end && false === stripos( substr( $html, 0, $end ), '</head>' ) ) {
+			$html = substr_replace( $html, '', $fa[0][1], strlen( $fa[0][0] ) );
+			$end -= strlen( $fa[0][0] );
+			$html = substr_replace( $html, "\n" . $tag, $end, 0 );
+		}
 	}
 	return $html;
 }
