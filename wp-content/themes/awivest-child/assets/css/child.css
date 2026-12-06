@@ -186,3 +186,38 @@ section.page { display: block; }
 .asset-icon { background-image: image-set(url('../img/investments-bg-1-640.webp') 1x, url('../img/investments-bg-1-1100.webp') 2x); }
 #assetGrid .card:nth-child(2) .asset-icon,
 #assetGrid .card:nth-child(4) .asset-icon { background-image: image-set(url('../img/investments-bg-2-640.webp') 1x, url('../img/investments-bg-2-1100.webp') 2x); }
+
+/* 1.6.1: homepage "Where we invest" (inv-*): balanced 4 x 2 grid, line icons, category tags, approach card */
+.inv-section{background:linear-gradient(180deg,#f8f5f8 0%,#fff 100%)!important;padding:96px 0 104px!important}
+.inv-head{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;align-items:end;margin-bottom:46px}
+.inv-head h2{font-size:clamp(2.2rem,4vw,3.3rem);line-height:1.05;margin:0 0 16px}
+.inv-head p{margin:0;max-width:560px;color:var(--muted);font-size:1.02rem}
+.inv-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 10px 30px rgba(35,18,40,.05)}
+.inv-facts div{padding:18px 18px 16px;border-right:1px solid var(--line)}
+.inv-facts div:last-child{border-right:0}
+.inv-facts dt{font-size:1.25rem;font-weight:800;color:var(--plum);letter-spacing:-.02em;line-height:1.2}
+.inv-facts dd{margin:4px 0 0;font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.inv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.inv-card{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px 22px 20px;box-shadow:0 6px 22px rgba(35,18,40,.035);transition:transform .25s,box-shadow .25s,border-color .25s;overflow:hidden}
+.inv-card:before{content:'';position:absolute;left:0;top:0;height:3px;width:42px;background:var(--lime);transition:width .3s}
+.inv-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:#e3d3df}
+.inv-card:hover:before{width:100%}
+.inv-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.inv-icon{width:46px;height:46px;border-radius:12px;background:#f6eaf1;color:var(--plum);display:grid;place-items:center}
+.inv-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.inv-num{font-size:.78rem;font-weight:800;color:#c9bcc6;letter-spacing:.06em}
+.inv-tag{font-size:.66rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--plum);margin-bottom:6px}
+.inv-card h3{font-size:1.1rem;line-height:1.3;margin:0 0 8px;letter-spacing:-.02em}
+.inv-card p{font-size:.86rem;line-height:1.65;color:var(--muted);margin:0 0 18px}
+.inv-link{margin-top:auto;font-size:.8rem;font-weight:800;color:var(--plum);text-decoration:none}
+.inv-link span{display:inline-block;transition:transform .2s}
+.inv-card:hover .inv-link span{transform:translateX(4px)}
+.inv-cta{text-decoration:none;background:linear-gradient(140deg,var(--plum) 0%,#5c1a45 100%);border:0;color:#fff;justify-content:flex-end;min-height:100%}
+.inv-cta:before{background:var(--lime);width:100%}
+.inv-cta:after{content:'';position:absolute;right:-50px;top:-50px;width:150px;height:150px;border-radius:50%;border:2px solid rgba(255,255,255,.14)}
+.inv-cta-eyebrow{font-size:.66rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--lime);margin-bottom:10px}
+.inv-cta strong{font-size:1.2rem;line-height:1.3;letter-spacing:-.02em;margin-bottom:10px}
+.inv-cta-text{font-size:.85rem;line-height:1.6;color:rgba(255,255,255,.8);margin-bottom:18px}
+.inv-cta-go{font-size:.8rem;font-weight:800;color:#fff}
+@media(max-width:1100px){.inv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.inv-head{grid-template-columns:1fr;gap:26px;align-items:start}}
+@media(max-width:700px){.inv-section{padding:56px 0 60px!important}.inv-head{margin-bottom:28px}.inv-facts div{padding:14px 12px}.inv-facts dt{font-size:1rem}.inv-facts dd{font-size:.62rem}.inv-grid{grid-template-columns:1fr;gap:12px}.inv-card{display:grid;grid-template-columns:46px minmax(0,1fr);column-gap:16px;padding:18px 18px 16px}.inv-card-top{grid-row:1/span 4;margin:0;align-self:start}.inv-num{display:none}.inv-card h3{font-size:1.02rem;margin-bottom:4px}.inv-card p{margin-bottom:10px;font-size:.84rem}.inv-link{grid-column:2}.inv-tag,.inv-card h3,.inv-card p{grid-column:2}.inv-cta{display:flex;padding:24px 20px}}
