@@ -41,6 +41,24 @@ See `docs/HANDOFF.md` for exactly where the prototype rebuild stands, what is de
 
 ## Log
 
+- 2026-12-06 (10:30 EAT)
+  - **legacy-pages 1.6.2 built, not on staging yet.** It removes `defer` from wp-hooks/wp-i18n with a `script_loader_tag` filter at priority 11, and the 1.4.0 i18n wrapper is gone.
+    - Staging upload is blocked: the agent's browser quota is used up.
+    - Simulated 1.6.2 output on staging: 0 page errors, and 0 differing pixels vs live on all four views.
+  - **Owner document** on the error and the two fix options was written.
+  - **Release rebuilt** as `awivest-release-2026-12-r2.zip`: legacy-pages 1.6.1 plus `awivest-opt-fa.zip`. `docs/release/` is updated to match.
+  - **Go-live plan document updated** to the new release.
+  - **Live untouched.** Velocity's code is unchanged.
+  - Details are in HANDOFF.
+
+- 2026-12-04 (03:00 EAT), STAGING only.
+  - **`wp is not defined` cause confirmed** (read-only on live): Velocity Accelerator 3.2.1 `defer_scripts()` adds `defer` to every script except jQuery. It has no exclusion setting. Removing defer from wp-hooks/wp-i18n fixes the error (tested in a browser only).
+  - **legacy-pages 1.6.1**: the Font Awesome copy `<link>` is moved after Velocity's combined CSS. Only the 6 KB subset fonts load now; before, the full 1,045 KB fonts loaded.
+  - **Staging database**: `elementor_experiment-e_font_icon_svg` changed active -> inactive, to match live. This caused the Wealth Summit 25 carousel-arrow pixel differences.
+  - **Staging vs live screenshots**: 0 differing pixels on all four views (Conferences and Wealth Summit 25, desktop and mobile).
+  - **Still to do**: delete `~/awivest-staging/velo-src-8f3k2q.zip` (Velocity source, publicly downloadable) and empty the Velocity cache. The agent's browser quota ran out.
+  - Details are in HANDOFF.
+
 - 2026-12-02 (17:00 EAT): STAGING: child **1.5.1** (Contact critical CSS incl. WPForms, desktop CLS 0.027 -> 0) and legacy-pages **1.4.0** (unused Woo/QuickView/thickbox/editor assets removed on Conferences/Wealth Summit 25, `wp is not defined` fixed, WebP thumbnails/footer bg in uploads/awivest-opt/, hero preload). Konsal mobile LCP 7.0-7.6 s -> 4.0 s; weight 2.8 MB -> 2.0 MB. Release package built (docs/release). Live untouched; go-live waits for the owner's time slot. NOTE: the sandbox copy of awivest-speed.php was stale (1.0.0); the 1.1.0 file in the repo is the one to ship.
 
 - 2026-12-02 (14:30 EAT): STAGING: child **1.5.0** (critical CSS inline + async CSS, Speculation Rules, 640/1100 srcset/image-set, minified CSS; build with `scripts/build-assets.py`), legacy-pages **1.3.0** (Elementor CSS self-heal + no-cache: fixes Conferences/Wealth Summit 25 header/footer/banners), staging `.htaccess` cache/compression block with HTML at 0 s. A 10-minute 500 on Home/About/Events (escaped quotes from the srcset edit) was hot-fixed. Numbers and details are in HANDOFF. The live go-live plan is a Town document; nothing is deployed to live.

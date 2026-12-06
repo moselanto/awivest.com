@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AWIVEST Legacy Pages (Konsal)
  * Description: Renders /conferences/ and /wealth-summit-25/ with the old Konsal theme so they look exactly as they did before the AWIVEST Child switch. Every other page uses the active theme. No-op while Konsal itself is the active theme.
- * Version: 1.5.0
+ * Version: 1.6.2
  * Author: AWIVEST
  *
  * Why: both pages are built from konsal-core Elementor widgets (konsalbanner,
@@ -265,7 +265,8 @@ add_action(
  *    styles, Timeline plugin CSS, wishlist icons, AIOSEO table-of-contents CSS,
  *    dashicons for visitors. Magnific Popup is kept: Konsal main.js calls it.
  *  - "wp is not defined": Velocity defers wp-i18n but its inline "after"
- *    script runs at once. The inline code now waits for DOMContentLoaded.
+ *    script runs at once. 1.4.0-1.6.1 made the inline code wait for
+ *    DOMContentLoaded; 1.6.2 instead loads wp-hooks/wp-i18n without defer.
  *  - Images: Konsal's hidden hero shape (0x0, but fetchpriority=high) becomes
  *    lazy; the hero background is preloaded; 56px speaker thumbnails and the
  *    527 KB footer background use WebP copies in uploads/awivest-opt/ (only
@@ -358,7 +359,6 @@ function awivest_legacy_trim_assets() {
 	}
 	awivest_legacy_trim_queue( wp_scripts(), 'script' );
 	awivest_legacy_trim_queue( wp_styles(), 'style' );
-	awivest_legacy_fix_i18n();
 }
 add_action( 'wp_enqueue_scripts', 'awivest_legacy_trim_assets', 9999 );
 add_action( 'wp_print_styles', 'awivest_legacy_trim_assets', 0 );
@@ -366,21 +366,26 @@ add_action( 'wp_print_scripts', 'awivest_legacy_trim_assets', 0 );
 add_action( 'wp_print_footer_scripts', 'awivest_legacy_trim_assets', 0 );
 
 /**
- * Make the wp-i18n inline "after" code wait for the (deferred) library.
+ * 1.6.2: "wp is not defined". Velocity Accelerator's "Defer JavaScript" (defer_scripts(),
+ * script_loader_tag priority 10) adds `defer` to every script with a src except jQuery. WordPress
+ * prints wp-i18n's inline "after" code (setLocaleData) straight after the i18n tag, so it ran
+ * before the deferred wp-hooks/wp-i18n and threw. These two small core scripts (about 14 KB,
+ * printed in the footer) are now loaded without defer, so the inline code finds window.wp, as in
+ * plain WordPress. Replaces the 1.4.0 DOMContentLoaded wrapper. Velocity's code is not changed.
+ * Handles are filterable through 'awivest_legacy_no_defer_handles'.
+ *
+ * @param string $tag    Script tag HTML.
+ * @param string $handle Script handle.
+ * @return string
  */
-function awivest_legacy_fix_i18n() {
-	$scripts = wp_scripts();
-	if ( empty( $scripts->registered['wp-i18n'] ) || empty( $scripts->registered['wp-i18n']->extra['after'] ) ) {
-		return;
+function awivest_legacy_undefer_core_i18n( $tag, $handle ) {
+	$handles = (array) apply_filters( 'awivest_legacy_no_defer_handles', array( 'wp-hooks', 'wp-i18n' ) );
+	if ( ! is_string( $tag ) || ! in_array( $handle, $handles, true ) || ! awivest_legacy_is_front_view() ) {
+		return $tag;
 	}
-	$after = (array) $scripts->registered['wp-i18n']->extra['after'];
-	foreach ( $after as $i => $code ) {
-		if ( is_string( $code ) && '' !== trim( $code ) && false === strpos( $code, 'awivestI18nAfter' ) ) {
-			$after[ $i ] = '(function(){var awivestI18nAfter=function(){' . $code . "\n" . '};if(window.wp&&window.wp.i18n){awivestI18nAfter();}else{document.addEventListener("DOMContentLoaded",awivestI18nAfter);}})();';
-		}
-	}
-	$scripts->registered['wp-i18n']->extra['after'] = $after;
+	return preg_replace( '#(<script\b[^>]*?)\s+defer(?:=(["\'])(?:defer)?\2)?(?=[\s>])#i', '$1', $tag, 1 );
 }
+add_filter( 'script_loader_tag', 'awivest_legacy_undefer_core_i18n', 11, 2 );
 
 /**
  * Optimised copies: original path (inside wp-content/uploads/) => file in uploads/awivest-opt/.
@@ -390,13 +395,10 @@ function awivest_legacy_fix_i18n() {
 function awivest_legacy_image_map() {
 	return (array) apply_filters(
 		'awivest_legacy_image_map',
-		array(
-			'2025/12/Dr-Agnes.png'                   => 'Dr-Agnes-168.webp',
-			'2025/12/Monicah-Mwaniki.png'            => 'Monicah-Mwaniki-168.webp',
-			'2025/01/frank.png'                      => 'frank-168.webp',
-			'2025/11/tea.png'                        => 'tea-168.webp',
-			'2024/06/Dr.-Agnes-Adhiambo-Odinga.webp' => 'Dr.-Agnes-Adhiambo-Odinga-168.webp',
-		)
+		// 1.6.0: empty by default. The 168px WebP speaker thumbnails resampled slightly
+		// differently from live, so the original images are used again (pixel-identical to live).
+		// The copies stay in uploads/awivest-opt/ and can be re-enabled through this filter.
+		array()
 	);
 }
 
@@ -444,7 +446,7 @@ function awivest_legacy_filter_html( $html ) {
 	// Font Awesome 6 Pro weights (1,045 KB). Same-family faces limited by unicode-range
 	// to those 18 icons (6 KB in total) are declared last in the document, so the browser
 	// uses them; any other icon still falls back to Konsal's full font files.
-	if ( file_exists( $up_dir . 'fa/fa-solid-900.woff2' ) && false !== stripos( $html, '</body>' ) ) {
+	if ( ! file_exists( $up_dir . 'fa/fontawesome.min.css' ) && file_exists( $up_dir . 'fa/fa-solid-900.woff2' ) && false !== stripos( $html, '</body>' ) ) {
 		$range = (string) apply_filters( 'awivest_legacy_fa_unicode_range', 'U+E09F,U+E1CF,U+F002,U+F00D,U+F058,U+F062,U+F067,U+F073,U+F095,U+F0C6,U+F0C9,U+F105,U+F106,U+F107,U+F2B6,U+F324,U+F3C5,U+F8CB' );
 		$faces = '';
 		foreach ( array( 'fa-light-300' => 300, 'fa-regular-400' => 400, 'fa-solid-900' => 900 ) as $file => $weight ) {
@@ -461,6 +463,26 @@ function awivest_legacy_filter_html( $html ) {
 	if ( '' !== $head ) {
 		$html = preg_replace( '#(<head\b[^>]*>)#i', '$1' . "\n" . $head, $html, 1 );
 	}
+
+	// 1.6.1: Velocity Accelerator combines the *registered* Konsal fontawesome.min.css (its
+	// original file, with full-range Pro faces) into cache/velocity/assets/css-*.css, which is
+	// printed after our copy, so its full faces won and Chrome fetched the 1,045 KB fonts.
+	// This buffer runs after Velocity's optimiser and before its page cache is written, so the
+	// copy's <link> is moved to directly after Velocity's combined stylesheet (still in <head>,
+	// still render-blocking). Later @font-face rules take precedence, so only the 6 KB subsets
+	// load. No Velocity link or no copy link: nothing changes.
+	if ( preg_match( '#<link\b[^>]*awivest-opt/fa/fontawesome\.min\.css[^>]*>\s*#i', $html, $fa, PREG_OFFSET_CAPTURE )
+		&& preg_match_all( '#<link\b[^>]*rel=["\']stylesheet["\'][^>]*cache/velocity/assets/css-[a-f0-9]+\.css[^>]*>(?:\s*<noscript>.*?</noscript>)?#is', $html, $vc, PREG_OFFSET_CAPTURE )
+	) {
+		$last = end( $vc[0] );
+		$end  = $last[1] + strlen( $last[0] );
+		$tag  = trim( $fa[0][0] );
+		if ( $fa[0][1] < $end && false === stripos( substr( $html, 0, $end ), '</head>' ) ) {
+			$html = substr_replace( $html, '', $fa[0][1], strlen( $fa[0][0] ) );
+			$end -= strlen( $fa[0][0] );
+			$html = substr_replace( $html, "\n" . $tag, $end, 0 );
+		}
+	}
 	return $html;
 }
 
@@ -473,3 +495,27 @@ add_action(
 	},
 	1
 );
+
+/*
+ * 1.6.0: Font Awesome stylesheet copy. Declaring subset faces next to Konsal's full faces was
+ * not enough (Chrome still fetched the full 1,045 KB fonts, because those faces cover every
+ * code point). On these two pages Konsal's fontawesome.min.css is swapped for a copy in
+ * uploads/awivest-opt/fa/ that is identical except: font URLs are root-relative, the Pro
+ * 300/400/900 faces get a unicode-range excluding the 18 icons used here, and three 6 KB subset
+ * faces cover those 18. Any other icon still loads Konsal's full font. No copy, no change.
+ */
+add_filter(
+	'style_loader_src',
+	function ( $src ) {
+		if ( ! is_string( $src ) || false === strpos( $src, '/themes/konsal/assets/css/fontawesome' ) || ! awivest_legacy_is_front_view() ) {
+			return $src;
+		}
+		$copy = WP_CONTENT_DIR . '/uploads/awivest-opt/fa/fontawesome.min.css';
+		if ( ! file_exists( $copy ) ) {
+			return $src;
+		}
+		return add_query_arg( 'ver', (string) filemtime( $copy ), content_url( '/uploads/awivest-opt/fa/fontawesome.min.css' ) );
+	},
+	20
+);
+

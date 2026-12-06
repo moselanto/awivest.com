@@ -409,6 +409,123 @@ Still heavy on the Konsal pages, left alone to keep the look:
   - Differing pixels: Conferences 56 on desktop and 774 on mobile; Wealth Summit 25 215 on desktop and 243 on mobile.
   - Icons and the footer match live.
 
+## PR #1 merged; 'wp is not defined' root cause; legacy-pages 1.6.0 on staging (2026-12-03, 22:30 EAT)
+
+- **PR #1 merged** into main with a normal merge commit: `ff2f941f2a179ec4f157ea52f3d1d9a4a80ab550`. The tag `live-2026-12-<day>` is still waiting for the real go-live date.
+
+**`wp is not defined` on live (read-only investigation)**
+
+Confirmed:
+- The error is thrown by the inline script `wp-i18n-js-after` (`wp.i18n.setLocaleData({'text direction\u0004ltr':['ltr']})`). It is the only inline script on these pages that uses `wp.`.
+- Live HTML loads `hooks.min.js` and `i18n.min.js` with `defer`, but the inline "after" script has no `defer`, so it runs before `window.wp` exists.
+- On live, 30 of 31 script tags are deferred; only jQuery is not. Velocity is active (`data-vela` attributes and the Velocity CSS cache).
+- Staging does not throw because legacy-pages 1.4.0+ makes that inline code wait for DOMContentLoaded.
+- No visible effect. After load on live: `wp.i18n` and `wp.hooks` exist, `isRTL()` is false, the page direction is ltr, Elementor Pro has initialised, tab switching works and the countdown is present. Live and staging screenshots match.
+
+Likely, not confirmed:
+- Velocity's "defer JavaScript" option adds the `defer`. WordPress core keeps scripts that have inline "after" code blocking. Velocity's settings were not inspected.
+- The only lost effect is the LTR locale data, which is already WordPress's default. It would only matter for an RTL language.
+
+**Staging legacy-pages 1.6.0**
+- Backup: `mu-plugins/awivest-legacy-pages.php.bak-1.5.0`.
+- The speaker thumbnails use the original images again (the image map is empty by default).
+- Konsal's `fontawesome.min.css` is swapped for `uploads/awivest-opt/fa/fontawesome.min.css`. In the copy, the Pro 300/400/900 faces have a unicode-range that excludes the 18 icons, and three subset faces cover those 18.
+
+Result:
+- Screenshots match live: Conferences 0 / 0 differing pixels (desktop / mobile), Wealth Summit 25 1 / 37.
+- **But the full Font Awesome fonts (1,045 KB) are still downloaded.**
+- Confirmed cause: Velocity's combined CSS (`cache/velocity/assets/css-*.css`) still contains Konsal's original Font Awesome rules with no unicode-range. It sits later in the page, so its full faces win.
+
+Test results (browser-side only, nothing deployed):
+- Removing those three rules from the Velocity file leaves only the 6 KB subsets downloading.
+- Dropping the whole Velocity file also fixes the fonts but changes the look (5,000-21,000 differing pixels), so that is rejected.
+- Moving the subset stylesheet after Velocity's file works on Conferences: 0 differing pixels and only the 6 KB fonts. Wealth Summit 25 still pulls the full fonts, so it probably renders at least one icon outside the 18. This needs another audit.
+
+## Velocity defer confirmed; legacy-pages 1.6.1 and Elementor icon fix on staging (2026-12-04, 03:00 EAT)
+
+**`wp is not defined`: Velocity Accelerator is the cause (confirmed)**
+- Plugin: Velocity Accelerator 3.2.1 by Pimofy Digital, in `wp-content/plugins/velocity-accelerator/`. It is a custom plugin that also contains the AWIVEST modules. Live setting "Defer JavaScript" is On. Settings were read only; nothing on live was changed.
+- Code (`includes/class-velocity-optimizer.php`, `defer_scripts()`, `script_loader_tag` priority 10): it adds ` defer` to every script that has a `src`. Only the `jquery`, `jquery-core` and `jquery-migrate` handles are skipped. It does not check for inline "after" code, and there is no filter for it.
+- The settings page has no exclusion field for defer, delay or combine. The only exclusion field is "Keep these stylesheets render-blocking", which is for CSS and is empty.
+- Test (live HTML rewritten in a test browser only): removing `defer` from `wp-hooks-js` and `wp-i18n-js` gives 0 page errors on both pages. The locale data is then set (`text direction\u0004ltr`), and the tabs and Elementor Pro still work.
+- So excluding those two handles fixes the error without the 1.4.0 DOMContentLoaded wrapper. There are two ways to do it:
+  - add `'wp-hooks', 'wp-i18n'` to the skip list in Velocity's `defer_scripts()`, or
+  - add a `script_loader_tag` filter at priority 11 that removes ` defer` for those two handles.
+- Not done: this is the owner's decision.
+
+**Font Awesome: only the 6 KB subsets now load (legacy-pages 1.6.1)**
+- Root cause (confirmed from Velocity's code): `Velocity_Assets::combine_css()` runs at `wp_enqueue_scripts` priority `PHP_INT_MAX`. It reads each handle's registered `->src`, so it combined Konsal's original `fontawesome.min.css` (full faces) into `cache/velocity/assets/css-*.css`. The handle still printed separately because other styles depend on it, so 1.6.0's `style_loader_src` swap only changed that separate link. Velocity's "Safe CSS mode" leaves URLs containing `fontawesome` render-blocking.
+- 1.6.1: inside our output buffer, which runs after Velocity's optimiser and before Velocity writes its page cache, the copy's `<link>` moves to directly after Velocity's combined stylesheet (and its `<noscript>`), still in `<head>`. Later `@font-face` rules win, so the full faces are never used.
+- Wealth Summit 25 uses no icons outside the 18 (computed-style audit of all elements and `::before`/`::after`, after scrolling and tab hover). In the earlier test where the copy link was at the end of `<body>`, Wealth Summit 25 still fetched the full fonts because of a load-order race, not a missing icon.
+- Verified on staging after deploy (headless Chrome, desktop 1366 and mobile 390, both pages): only `uploads/awivest-opt/fa/` fonts load, 2,112 + 2,120 + 1,808 = 6,040 bytes. Live loads 388,560 + 354,424 + 301,680 = 1,044,664 bytes. Saving: 1,038,624 bytes per first view.
+- Backup: `mu-plugins/awivest-legacy-pages.php.bak-1.6.0`.
+
+**Wealth Summit 25 pixel differences: cause found and fixed on staging**
+- Live vs live baseline, 3 captures: mobile 0 and 0 differing pixels. Desktop 0 in one pair and 21,643 in the other, all inside the partner logo carousel band (y 4814-4858), which autoplays. So the carousel is normal capture noise on desktop. Nothing else differs.
+- Cause: staging had the Elementor experiment `elementor_experiment-e_font_icon_svg` = `active`, while live has `inactive`. So the carousel arrows rendered as inline SVG on staging (`e-font-icon-svg e-eicon-chevron-*`) and as the eicons font on live (`<i class="eicon-chevron-*">`). The arrows' anti-aliasing differed: 29-37 pixels on mobile and 1 pixel on desktop.
+- Fix (staging database only, phpMyAdmin): option set to `inactive` (1 row). `DELETE FROM wp_postmeta WHERE meta_key='_elementor_element_cache'` removed 0 rows. Live was only read with a SELECT.
+- After fix + 1.6.1, staging vs live: Conferences desktop 0 / mobile 0; Wealth Summit 25 desktop 0 / mobile 0. Page heights are equal (9,689 / 22,133 / 5,314 / 10,409). Staging has no page errors.
+
+**Left open on staging (the browser tool hit its monthly quota mid-run)**
+- `~/awivest-staging/velo-src-8f3k2q.zip` (Velocity source, 95.7 KB) is still in the staging web root and is publicly downloadable. Delete it.
+- The Velocity cache folder was not emptied by hand. The pages already serve 1.6.1 output (checked in the HTML), so this is housekeeping only.
+- The 1.6.1 header was not opened in File Manager. The served HTML shows the 1.6.1 behaviour, and the upload size was 20.70 KB (21,197 bytes).
+
+**Go-live implications**
+- Live needs `fontawesome.min.css` in `uploads/awivest-opt/fa/` plus the three subset fonts, and legacy-pages 1.6.1. The release zip and go-live plan still list 1.4.0, so rebuild them.
+- Live's `e_font_icon_svg` is already `inactive`; leave it.
+
+## legacy-pages 1.6.2 built; release rebuilt for 1.6.1 (2026-12-06, 10:30 EAT)
+
+**legacy-pages 1.6.2: in the repo, NOT on staging yet**
+- Adds `awivest_legacy_undefer_core_i18n()` on `script_loader_tag` at priority 11 (Velocity's defer runs at 10). It removes `defer` from `wp-hooks` and `wp-i18n`, on the two legacy pages only.
+- The handle list can be changed with the filter `awivest_legacy_no_defer_handles`.
+- Removes the 1.4.0 DOMContentLoaded wrapper (`awivest_legacy_fix_i18n` / `awivestI18nAfter`).
+- Velocity's code is unchanged.
+
+**Simulation results (staging HTML rewritten to match 1.6.2's output, in headless Chrome)**
+- Conferences and Wealth Summit 25, desktop 1366 and mobile 390:
+  - 0 page errors.
+  - Locale data set (`text direction`).
+  - Elementor Pro initialised.
+  - Neither script carries `defer`.
+- Staging vs live screenshots: 0 / 0 / 0 / 0 differing pixels.
+- Live, for comparison: still `wp is not defined` on all four views.
+
+**Deploy is blocked**
+- The browser tool has reached its quota (150 calls per rolling 30 days), so nothing was uploaded.
+- Steps once the browser is available, or for the owner by hand in cPanel:
+  1. Copy `mu-plugins/awivest-legacy-pages.php` to `.bak-1.6.1`.
+  2. Upload 1.6.2 (in the Library as `awivest-legacy-pages-1.6.2.php`).
+  3. Delete `~/awivest-staging/velo-src-8f3k2q.zip`.
+  4. Empty `wp-content/cache/velocity/`.
+  5. Rerun `/home/user/q/v161.py`-style verification.
+
+**Owner document**
+- "wp is not defined on Conferences and Wealth Summit 25": https://www.town.com/content/document/nx7fcpdgt9we6f1qxeekhg62sh8kjd7z
+- Recommendation: option B, our priority-11 filter. Also ask Pimofy Digital to stop deferring scripts that have inline "after" code.
+
+**Release package rebuilt: `awivest-release-2026-12-r2.zip`** (Library; SHA-256 `f6babc81e9ca233b2ece009149da5ab2f22399749a29e79a22c885449054a1a0`)
+- Contents:
+  - child 1.5.1
+  - speed 1.1.0
+  - **legacy-pages 1.6.1** (21,197 B)
+  - `awivest-opt-images.zip`
+  - **new `awivest-opt-fa.zip`**: `awivest-opt/fa/` with `fontawesome.min.css` 457,165 B and the 2,112 / 2,120 / 1,808 B subset fonts
+  - `htaccess-performance.conf`
+  - README and SHA256SUMS (copies in `docs/release/`)
+- The older `awivest-release-2026-12.zip` is superseded.
+
+**Go-live plan document updated**
+- Ships 1.6.1 and the `fa/` files.
+- Upload order: uploads before mu-plugins.
+- New icon-font check.
+- Live `elementor_experiment-e_font_icon_svg` is already `inactive`: no change needed.
+
+**Repo state**
+- The repo's `awivest-legacy-pages.php` is now 1.6.2.
+- To ship 1.6.1 exactly, use the release zip, or the Library file `awivest-legacy-pages-1.6.1.php`.
+
 ## Next steps
 
 1. Deploy check: confirm staging has child 1.2.0, `mu-plugins/awivest-legacy-pages.php` and staging
