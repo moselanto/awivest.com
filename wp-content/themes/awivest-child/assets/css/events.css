@@ -68,3 +68,30 @@
 .event-sponsors{border-top:0}
 @media(max-width:900px){.ev-about-grid{grid-template-columns:1fr;gap:32px}.prog-row{grid-template-columns:120px minmax(0,1fr)}.prog-venue{grid-column:2;justify-self:start}}
 @media(max-width:700px){.ev-stats .stats-grid{grid-template-columns:1fr 1fr}.ev-stats .stat:nth-child(2n){border-right:0}.event-hero-grid{grid-template-columns:1fr}.event-hero-visual{height:300px;order:-1}.event-page-hero{padding:34px 0 46px}.ev-points{grid-template-columns:1fr}.prog-block summary{padding:15px 16px;gap:12px}.prog-num{flex-basis:38px;height:38px}.prog-count{display:none}.prog-list{padding:4px 16px 8px}.prog-row{grid-template-columns:1fr;gap:6px}.prog-venue{grid-column:1}.speaker-grid-event{grid-template-columns:repeat(2,minmax(0,1fr))}.ev-payment{padding:0 16px}}
+
+/* 1.6.8: event pages polish - speaker list cards, keynote badge, sponsor logo grid, stats card */
+.ev-stats{background:transparent;border:0;padding:0;margin-top:34px}
+.ev-stats .stats-grid{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 40px rgba(35,18,40,.07);padding:26px 10px}
+.ev-stats .stat b{font-size:2.2rem;letter-spacing:-.04em}
+.ev-stats .stat span{display:block;font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.ev-about{padding-top:72px}
+.spk-list.speaker-grid-event{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.spk-list .speaker{display:grid;grid-template-columns:84px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:16px;align-items:start;text-align:left;padding:18px;border-radius:16px;border-color:#ebe5ec;box-shadow:0 6px 20px rgba(35,18,40,.04)}
+.spk-list .speaker img{grid-row:1/span 2;width:84px!important;height:84px!important;max-width:none!important;margin:0!important;border-radius:50%;object-fit:cover;border:3px solid #fff!important;box-shadow:0 0 0 2px #ead7e3,0 8px 18px rgba(35,18,40,.12)!important;filter:none}
+.spk-list .speaker h3{align-self:end;min-height:0!important;font-size:.98rem!important;line-height:1.3!important;margin:4px 0 4px!important}
+.spk-list .speaker p{align-self:start;min-height:0!important;font-size:.8rem!important;line-height:1.5!important;color:var(--muted);margin:0!important}
+.spk-list .speaker.is-keynote{border-color:var(--plum);background:linear-gradient(135deg,#fff 0%,#fbf3f8 100%)}
+.spk-list .speaker.is-keynote h3:before{content:'Keynote speaker';display:block;width:max-content;font-size:.6rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--plum);border-radius:999px;padding:3px 9px;margin-bottom:7px}
+.spk-list .speaker.is-keynote img{box-shadow:0 0 0 2px var(--plum),0 8px 18px rgba(132,36,95,.2)!important}
+.event-sponsors{padding:70px 0 74px}
+.event-sponsors .partner-heading{text-align:center}
+.event-sponsors .partner-heading .eyebrow{justify-content:center}
+.event-sponsors .partner-heading .eyebrow:after{content:'';width:24px;height:2px;background:var(--lime)}
+.event-sponsors .partner-heading h3{font-size:1.35rem;margin:0 0 22px}
+.event-sponsors .sponsors-grid,.event-sponsors .strategic-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px!important;overflow:visible!important;padding:0!important;scroll-snap-type:none!important;max-width:1000px;margin:0 auto}
+.event-sponsors .strategic-grid{grid-template-columns:repeat(4,minmax(0,1fr));max-width:800px}
+.event-sponsors .brand-grid img{width:100%!important;height:84px!important;flex:none!important;object-fit:contain;padding:16px 18px;background:#fff;border:1px solid var(--line);border-radius:14px;filter:grayscale(1);opacity:.8;transition:filter .25s,opacity .25s,transform .25s,box-shadow .25s}
+.event-sponsors .brand-grid img:hover{filter:none;opacity:1;transform:translateY(-3px);box-shadow:0 12px 26px rgba(35,18,40,.08)}
+.event-sponsors .partner-group+.partner-group{margin-top:34px;padding-top:34px}
+@media(max-width:1000px){.spk-list.speaker-grid-event{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.ev-stats{margin-top:22px}.ev-stats .stats-grid{padding:18px 6px;row-gap:18px}.ev-stats .stat b{font-size:1.7rem}.spk-list.speaker-grid-event{grid-template-columns:1fr;gap:10px}.spk-list .speaker{grid-template-columns:68px minmax(0,1fr);padding:14px}.spk-list .speaker img{width:68px!important;height:68px!important}.event-sponsors{padding:50px 0}.event-sponsors .sponsors-grid,.event-sponsors .strategic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.event-sponsors .brand-grid img{height:70px!important;filter:none;opacity:1}}
