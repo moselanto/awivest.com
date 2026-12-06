@@ -388,3 +388,41 @@ section.page { display: block; }
 @media(min-width:1000px){.art-body .wp-block-gallery{margin-left:-90px;margin-right:-90px}}
 @media(max-width:900px){.art-more-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:700px){.art-hero{padding:40px 0 90px}.art-hero--plain{padding-bottom:40px}.art-cover{width:calc(100% - 32px);margin-top:-64px}.art-cover img{border-radius:16px}.art-main{padding:38px 0 46px}.art-body{font-size:1rem}.art-body>p:first-of-type{font-size:1.05rem}.art-body .wp-block-gallery{grid-template-columns:1fr 1fr;gap:10px!important}.art-more-grid{grid-template-columns:1fr}.art-share .art-back{margin-left:0}}
+
+/* 1.6.7: Investor portal sign-in (pt-*) */
+.pt-shell{max-width:1080px;margin:-34px auto 40px;position:relative;z-index:2;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);border-radius:24px;border-color:#ebe5ec;box-shadow:0 30px 80px rgba(24,20,38,.12)}
+.pt-aside{position:relative;overflow:hidden;background:linear-gradient(150deg,#171c2c 0%,#24203a 55%,#4a1c40 100%);padding:44px 42px}
+.pt-aside:after{content:'';position:absolute;right:-90px;bottom:-90px;width:260px;height:260px;border-radius:50%;border:2px solid rgba(168,200,61,.25)}
+.pt-logo{width:170px!important;margin-bottom:34px}
+.pt-eyebrow{color:#e8a4cc!important}
+.pt-aside h2{color:#fff;font-size:1.9rem;line-height:1.15;margin:0 0 12px}
+.pt-aside>p{color:#cfc6d6;font-size:.92rem;margin:0 0 26px}
+.pt-feats{list-style:none;margin:0 0 30px;padding:0;display:grid;gap:16px;position:relative;z-index:1}
+.pt-feats li{display:flex;gap:14px;align-items:flex-start}
+.pt-ico{flex:0 0 40px;height:40px;border-radius:11px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:var(--lime);display:grid;place-items:center}
+.pt-ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pt-feats strong{display:block;color:#fff;font-size:.92rem}
+.pt-feats small{display:block;color:#bdb4c6;font-size:.8rem;line-height:1.5}
+.pt-help{position:relative;z-index:1;padding-top:22px;border-top:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:#bdb4c6}
+.pt-help a{color:#fff;font-weight:700;text-decoration:none}
+.pt-help a:hover{color:var(--lime)}
+.pt-shell .portal-main{padding:44px 46px;display:flex;flex-direction:column;justify-content:center}
+.pt-head h3{font-size:1.5rem;margin:0 0 6px;letter-spacing:-.03em}
+.pt-head p{color:var(--muted);font-size:.9rem;margin:0 0 22px}
+#portal .pt-shell .awivest-card{border:0!important;box-shadow:none!important;padding:0!important;background:transparent!important;max-width:none!important}
+#portal .pt-shell .awivest-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#f4f2f6;border-radius:12px;margin:0 0 24px;border:0}
+#portal .pt-shell .awivest-tabs a{display:block;text-align:center;padding:10px 12px;border-radius:9px;font-weight:750;font-size:.86rem;color:#4b4a57;text-decoration:none;border:0;background:transparent}
+#portal .pt-shell .awivest-tabs a.active{background:#fff;color:var(--plum);box-shadow:0 4px 14px rgba(35,18,40,.08)}
+#portal .pt-shell .awivest-form label{display:block;font-size:.8rem;font-weight:750;color:#2d2c38;margin:0 0 16px}
+#portal .pt-shell .awivest-form input[type=text],#portal .pt-shell .awivest-form input[type=email],#portal .pt-shell .awivest-form input[type=password],#portal .pt-shell .awivest-form input[type=tel],#portal .pt-shell .awivest-form select{display:block;width:100%;height:48px;margin-top:7px;padding:0 14px;border:1px solid #ddd6df;border-radius:11px;background:#fff;font:500 .95rem system-ui;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+#portal .pt-shell .awivest-form input:focus,#portal .pt-shell .awivest-form select:focus{outline:0;border-color:var(--plum);box-shadow:0 0 0 4px rgba(132,36,95,.12)}
+#portal .pt-shell .awivest-form .awivest-inline{display:flex;align-items:center;gap:9px;font-weight:600;color:var(--muted)}
+#portal .pt-shell .awivest-form .awivest-inline input{width:17px;height:17px;accent-color:var(--plum);margin:0}
+#portal .pt-shell .awivest-btn{display:block;width:100%;height:50px;border:0;border-radius:11px;background:linear-gradient(135deg,var(--plum),var(--magenta));color:#fff;font:800 .95rem system-ui;cursor:pointer;box-shadow:0 12px 26px rgba(132,36,95,.25);transition:transform .2s,box-shadow .2s}
+#portal .pt-shell .awivest-btn:hover{transform:translateY(-2px);box-shadow:0 16px 30px rgba(132,36,95,.3)}
+#portal .pt-shell .awivest-form p{text-align:center;margin:16px 0 0;font-size:.85rem}
+#portal .pt-shell .awivest-form a{color:var(--plum);font-weight:700}
+.pt-trust{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;margin:0 auto 90px;padding:0;font-size:.8rem;font-weight:700;color:var(--muted)}
+.pt-trust li:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--lime);margin-right:8px;vertical-align:1px}
+@media(max-width:900px){.pt-shell{grid-template-columns:1fr;margin-top:-20px}.pt-shell .portal-main{order:-1}}
+@media(max-width:700px){.pt-shell{border-radius:18px}.pt-aside{padding:30px 24px}.pt-aside h2{font-size:1.5rem}.pt-shell .portal-main{padding:28px 22px}.pt-trust{margin-bottom:60px;gap:8px 18px}}
