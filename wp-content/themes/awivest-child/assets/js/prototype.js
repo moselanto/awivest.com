@@ -92,7 +92,7 @@
 
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setMobileMenu(false); closeSearch(); } });
     // 1.7.1: sponsor logo carousel - 5 visible, arrows, swipe, gentle autoplay (paused on hover/focus or reduced motion).
-    each('.sponsors-grouped .sponsors-grid', function (strip) {
+    each('.sponsors-grouped .sponsors-grid, .sponsors-grouped .strategic-grid', function (strip) {
       if (strip.dataset.carousel) return;
       strip.dataset.carousel = '1';
       var wrap = document.createElement('div');
@@ -106,12 +106,17 @@
         if (dir < 0 && strip.scrollLeft <= 2) { strip.scrollTo({ left: max }); return; }
         strip.scrollBy({ left: dir * step() });
       }
-      [['prev', -1, '\u2039', 'Previous sponsors'], ['next', 1, '\u203a', 'Next sponsors']].forEach(function (b) {
+      [['prev', -1, '\u2039', 'Previous logos'], ['next', 1, '\u203a', 'Next logos']].forEach(function (b) {
         var btn = document.createElement('button');
         btn.type = 'button'; btn.className = 'logo-nav ' + b[0]; btn.textContent = b[2]; btn.setAttribute('aria-label', b[3]);
         btn.addEventListener('click', function () { go(b[1]); });
         wrap.appendChild(btn);
       });
+      function syncStatic() { wrap.classList.toggle('is-static', strip.scrollWidth <= strip.clientWidth + 4); }
+      syncStatic(); window.addEventListener('resize', syncStatic); window.addEventListener('load', syncStatic);
+      /* 1.8.6: re-check once each logo has loaded (slow connections measured an empty strip and hid the arrows) */
+      strip.querySelectorAll('img').forEach(function (im) { if (!im.complete) { im.addEventListener('load', syncStatic); } });
+      if (window.ResizeObserver) { new ResizeObserver(syncStatic).observe(strip); }
       var paused = false;
       ['mouseenter', 'focusin', 'touchstart'].forEach(function (ev) { wrap.addEventListener(ev, function () { paused = true; }, { passive: true }); });
       ['mouseleave', 'focusout'].forEach(function (ev) { wrap.addEventListener(ev, function () { paused = false; }); });
