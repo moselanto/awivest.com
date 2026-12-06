@@ -221,3 +221,19 @@ section.page { display: block; }
 .inv-cta-go{font-size:.8rem;font-weight:800;color:#fff}
 @media(max-width:1100px){.inv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.inv-head{grid-template-columns:1fr;gap:26px;align-items:start}}
 @media(max-width:700px){.inv-section{padding:56px 0 60px!important}.inv-head{margin-bottom:28px}.inv-facts div{padding:14px 12px}.inv-facts dt{font-size:1rem}.inv-facts dd{font-size:.62rem}.inv-grid{grid-template-columns:1fr;gap:12px}.inv-card{display:grid;grid-template-columns:46px minmax(0,1fr);column-gap:16px;padding:18px 18px 16px}.inv-card-top{grid-row:1/span 4;margin:0;align-self:start}.inv-num{display:none}.inv-card h3{font-size:1.02rem;margin-bottom:4px}.inv-card p{margin-bottom:10px;font-size:.84rem}.inv-link{grid-column:2}.inv-tag,.inv-card h3,.inv-card p{grid-column:2}.inv-cta{display:flex;padding:24px 20px}}
+
+/* 1.6.2: colour families and icon tiles for "Where we invest" */
+.inv-cap{--fam:#84245f;--fam2:#b52b7d;--famsoft:#f6eaf1}
+.inv-liq{--fam:#1f2a44;--fam2:#3c4f7a;--famsoft:#eaedf4}
+.inv-real{--fam:#5f7a17;--fam2:#a8c83d;--famsoft:#f1f6e3}
+.inv-legend{list-style:none;display:flex;flex-wrap:wrap;gap:10px 22px;margin:0 0 22px;padding:0}
+.inv-legend li{display:inline-flex;align-items:center;gap:8px;font-size:.76rem;font-weight:750;color:#3d3c48;letter-spacing:.02em}
+.inv-legend li:before{content:'';width:12px;height:12px;border-radius:4px;background:linear-gradient(135deg,var(--fam),var(--fam2))}
+.inv-card .inv-icon{background:linear-gradient(135deg,var(--fam,#84245f),var(--fam2,#b52b7d));color:#fff;box-shadow:0 8px 18px rgba(23,28,44,.14)}
+.inv-card .inv-icon svg{stroke-width:1.8}
+.inv-card:before{background:linear-gradient(90deg,var(--fam,#84245f),var(--fam2,#b52b7d))}
+.inv-card .inv-tag{display:inline-block;align-self:flex-start;color:var(--fam,#84245f);background:var(--famsoft,#f6eaf1);padding:4px 9px;border-radius:999px;font-size:.62rem;margin-bottom:10px}
+.inv-card .inv-link{color:var(--fam,#84245f)}
+.inv-card:hover{border-color:var(--famsoft,#e3d3df)}
+.inv-real .inv-link,.inv-real .inv-tag{color:#56701a}
+@media(max-width:700px){.inv-card .inv-tag{justify-self:start}.inv-legend{gap:8px 16px;margin-bottom:16px}.inv-legend li{font-size:.72rem}}
