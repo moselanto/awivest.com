@@ -475,6 +475,57 @@ Test results (browser-side only, nothing deployed):
 - Live needs `fontawesome.min.css` in `uploads/awivest-opt/fa/` plus the three subset fonts, and legacy-pages 1.6.1. The release zip and go-live plan still list 1.4.0, so rebuild them.
 - Live's `e_font_icon_svg` is already `inactive`; leave it.
 
+## legacy-pages 1.6.2 built; release rebuilt for 1.6.1 (2026-12-06, 10:30 EAT)
+
+**legacy-pages 1.6.2: in the repo, NOT on staging yet**
+- Adds `awivest_legacy_undefer_core_i18n()` on `script_loader_tag` at priority 11 (Velocity's defer runs at 10). It removes `defer` from `wp-hooks` and `wp-i18n`, on the two legacy pages only.
+- The handle list can be changed with the filter `awivest_legacy_no_defer_handles`.
+- Removes the 1.4.0 DOMContentLoaded wrapper (`awivest_legacy_fix_i18n` / `awivestI18nAfter`).
+- Velocity's code is unchanged.
+
+**Simulation results (staging HTML rewritten to match 1.6.2's output, in headless Chrome)**
+- Conferences and Wealth Summit 25, desktop 1366 and mobile 390:
+  - 0 page errors.
+  - Locale data set (`text direction`).
+  - Elementor Pro initialised.
+  - Neither script carries `defer`.
+- Staging vs live screenshots: 0 / 0 / 0 / 0 differing pixels.
+- Live, for comparison: still `wp is not defined` on all four views.
+
+**Deploy is blocked**
+- The browser tool has reached its quota (150 calls per rolling 30 days), so nothing was uploaded.
+- Steps once the browser is available, or for the owner by hand in cPanel:
+  1. Copy `mu-plugins/awivest-legacy-pages.php` to `.bak-1.6.1`.
+  2. Upload 1.6.2 (in the Library as `awivest-legacy-pages-1.6.2.php`).
+  3. Delete `~/awivest-staging/velo-src-8f3k2q.zip`.
+  4. Empty `wp-content/cache/velocity/`.
+  5. Rerun `/home/user/q/v161.py`-style verification.
+
+**Owner document**
+- "wp is not defined on Conferences and Wealth Summit 25": https://www.town.com/content/document/nx7fcpdgt9we6f1qxeekhg62sh8kjd7z
+- Recommendation: option B, our priority-11 filter. Also ask Pimofy Digital to stop deferring scripts that have inline "after" code.
+
+**Release package rebuilt: `awivest-release-2026-12-r2.zip`** (Library; SHA-256 `f6babc81e9ca233b2ece009149da5ab2f22399749a29e79a22c885449054a1a0`)
+- Contents:
+  - child 1.5.1
+  - speed 1.1.0
+  - **legacy-pages 1.6.1** (21,197 B)
+  - `awivest-opt-images.zip`
+  - **new `awivest-opt-fa.zip`**: `awivest-opt/fa/` with `fontawesome.min.css` 457,165 B and the 2,112 / 2,120 / 1,808 B subset fonts
+  - `htaccess-performance.conf`
+  - README and SHA256SUMS (copies in `docs/release/`)
+- The older `awivest-release-2026-12.zip` is superseded.
+
+**Go-live plan document updated**
+- Ships 1.6.1 and the `fa/` files.
+- Upload order: uploads before mu-plugins.
+- New icon-font check.
+- Live `elementor_experiment-e_font_icon_svg` is already `inactive`: no change needed.
+
+**Repo state**
+- The repo's `awivest-legacy-pages.php` is now 1.6.2.
+- To ship 1.6.1 exactly, use the release zip, or the Library file `awivest-legacy-pages-1.6.1.php`.
+
 ## Next steps
 
 1. Deploy check: confirm staging has child 1.2.0, `mu-plugins/awivest-legacy-pages.php` and staging

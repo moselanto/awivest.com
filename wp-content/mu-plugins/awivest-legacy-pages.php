@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AWIVEST Legacy Pages (Konsal)
  * Description: Renders /conferences/ and /wealth-summit-25/ with the old Konsal theme so they look exactly as they did before the AWIVEST Child switch. Every other page uses the active theme. No-op while Konsal itself is the active theme.
- * Version: 1.6.1
+ * Version: 1.6.2
  * Author: AWIVEST
  *
  * Why: both pages are built from konsal-core Elementor widgets (konsalbanner,
@@ -265,7 +265,8 @@ add_action(
  *    styles, Timeline plugin CSS, wishlist icons, AIOSEO table-of-contents CSS,
  *    dashicons for visitors. Magnific Popup is kept: Konsal main.js calls it.
  *  - "wp is not defined": Velocity defers wp-i18n but its inline "after"
- *    script runs at once. The inline code now waits for DOMContentLoaded.
+ *    script runs at once. 1.4.0-1.6.1 made the inline code wait for
+ *    DOMContentLoaded; 1.6.2 instead loads wp-hooks/wp-i18n without defer.
  *  - Images: Konsal's hidden hero shape (0x0, but fetchpriority=high) becomes
  *    lazy; the hero background is preloaded; 56px speaker thumbnails and the
  *    527 KB footer background use WebP copies in uploads/awivest-opt/ (only
@@ -358,7 +359,6 @@ function awivest_legacy_trim_assets() {
 	}
 	awivest_legacy_trim_queue( wp_scripts(), 'script' );
 	awivest_legacy_trim_queue( wp_styles(), 'style' );
-	awivest_legacy_fix_i18n();
 }
 add_action( 'wp_enqueue_scripts', 'awivest_legacy_trim_assets', 9999 );
 add_action( 'wp_print_styles', 'awivest_legacy_trim_assets', 0 );
@@ -366,21 +366,26 @@ add_action( 'wp_print_scripts', 'awivest_legacy_trim_assets', 0 );
 add_action( 'wp_print_footer_scripts', 'awivest_legacy_trim_assets', 0 );
 
 /**
- * Make the wp-i18n inline "after" code wait for the (deferred) library.
+ * 1.6.2: "wp is not defined". Velocity Accelerator's "Defer JavaScript" (defer_scripts(),
+ * script_loader_tag priority 10) adds `defer` to every script with a src except jQuery. WordPress
+ * prints wp-i18n's inline "after" code (setLocaleData) straight after the i18n tag, so it ran
+ * before the deferred wp-hooks/wp-i18n and threw. These two small core scripts (about 14 KB,
+ * printed in the footer) are now loaded without defer, so the inline code finds window.wp, as in
+ * plain WordPress. Replaces the 1.4.0 DOMContentLoaded wrapper. Velocity's code is not changed.
+ * Handles are filterable through 'awivest_legacy_no_defer_handles'.
+ *
+ * @param string $tag    Script tag HTML.
+ * @param string $handle Script handle.
+ * @return string
  */
-function awivest_legacy_fix_i18n() {
-	$scripts = wp_scripts();
-	if ( empty( $scripts->registered['wp-i18n'] ) || empty( $scripts->registered['wp-i18n']->extra['after'] ) ) {
-		return;
+function awivest_legacy_undefer_core_i18n( $tag, $handle ) {
+	$handles = (array) apply_filters( 'awivest_legacy_no_defer_handles', array( 'wp-hooks', 'wp-i18n' ) );
+	if ( ! is_string( $tag ) || ! in_array( $handle, $handles, true ) || ! awivest_legacy_is_front_view() ) {
+		return $tag;
 	}
-	$after = (array) $scripts->registered['wp-i18n']->extra['after'];
-	foreach ( $after as $i => $code ) {
-		if ( is_string( $code ) && '' !== trim( $code ) && false === strpos( $code, 'awivestI18nAfter' ) ) {
-			$after[ $i ] = '(function(){var awivestI18nAfter=function(){' . $code . "\n" . '};if(window.wp&&window.wp.i18n){awivestI18nAfter();}else{document.addEventListener("DOMContentLoaded",awivestI18nAfter);}})();';
-		}
-	}
-	$scripts->registered['wp-i18n']->extra['after'] = $after;
+	return preg_replace( '#(<script\b[^>]*?)\s+defer(?:=(["\'])(?:defer)?\2)?(?=[\s>])#i', '$1', $tag, 1 );
 }
+add_filter( 'script_loader_tag', 'awivest_legacy_undefer_core_i18n', 11, 2 );
 
 /**
  * Optimised copies: original path (inside wp-content/uploads/) => file in uploads/awivest-opt/.

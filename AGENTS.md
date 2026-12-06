@@ -41,6 +41,16 @@ See `docs/HANDOFF.md` for exactly where the prototype rebuild stands, what is de
 
 ## Log
 
+- 2026-12-06 (10:30 EAT)
+  - **legacy-pages 1.6.2 built, not on staging yet.** It removes `defer` from wp-hooks/wp-i18n with a `script_loader_tag` filter at priority 11, and the 1.4.0 i18n wrapper is gone.
+    - Staging upload is blocked: the agent's browser quota is used up.
+    - Simulated 1.6.2 output on staging: 0 page errors, and 0 differing pixels vs live on all four views.
+  - **Owner document** on the error and the two fix options was written.
+  - **Release rebuilt** as `awivest-release-2026-12-r2.zip`: legacy-pages 1.6.1 plus `awivest-opt-fa.zip`. `docs/release/` is updated to match.
+  - **Go-live plan document updated** to the new release.
+  - **Live untouched.** Velocity's code is unchanged.
+  - Details are in HANDOFF.
+
 - 2026-12-04 (03:00 EAT), STAGING only.
   - **`wp is not defined` cause confirmed** (read-only on live): Velocity Accelerator 3.2.1 `defer_scripts()` adds `defer` to every script except jQuery. It has no exclusion setting. Removing defer from wp-hooks/wp-i18n fixes the error (tested in a browser only).
   - **legacy-pages 1.6.1**: the Font Awesome copy `<link>` is moved after Velocity's combined CSS. Only the 6 KB subset fonts load now; before, the full 1,045 KB fonts loaded.
