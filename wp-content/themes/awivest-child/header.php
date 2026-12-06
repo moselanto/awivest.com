@@ -34,7 +34,7 @@ defined( 'ABSPATH' ) || exit;
 <a<?php awivest_child_link( 'conference2019', '', true ); ?>>Conferences</a>
 <a<?php awivest_child_link( 'summit2025', '', true ); ?>>Wealth Summit 25</a>
 <a<?php awivest_child_link( 'gallery', '', true ); ?>>Photo gallery</a>
-</div></div><a<?php awivest_child_link( 'contact', '', true ); ?>>CONTACT US</a></nav><div class="nav-actions"><button class="btn btn-outline btn-small js-open-search" type="button">⌕ Search</button><a<?php awivest_child_link( 'portal', 'btn btn-primary btn-small', true ); ?>>Member Login ↗</a></div><button class="menu-toggle" type="button" aria-label="Open navigation" aria-controls="mobileNav" aria-expanded="false">☰</button></div><nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+</div></div><a<?php awivest_child_link( 'contact', '', true ); ?>>CONTACT US</a></nav><div class="nav-actions"><button class="nav-search js-open-search" type="button" aria-label="Search the AWIVEST website"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span></button><a<?php awivest_child_link( 'portal', 'btn btn-primary btn-small', true ); ?>>Member Login ↗</a></div><button class="menu-toggle" type="button" aria-label="Open navigation" aria-controls="mobileNav" aria-expanded="false">☰</button></div><nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
 <a<?php awivest_child_link( 'home', '', true ); ?>>Home</a>
 <a<?php awivest_child_link( 'about', '', true ); ?>>About us</a>
 <a<?php awivest_child_link( 'investments', '', true ); ?>>Investments</a>

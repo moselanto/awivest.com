@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AWIVEST_CHILD_VERSION', '1.6.9' );
+define( 'AWIVEST_CHILD_VERSION', '1.7.0' );
 
 require_once get_stylesheet_directory() . '/inc/portal.php';
 require_once get_stylesheet_directory() . '/inc/prototype.php';

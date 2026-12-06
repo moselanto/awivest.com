@@ -90,7 +90,9 @@
     var lb = document.getElementById('lightbox');
     if (lb) lb.addEventListener('click', closeLightbox);
 
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMobileMenu(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setMobileMenu(false); closeSearch(); } });
+    var sb = document.getElementById('searchbox');
+    if (sb) sb.addEventListener('click', function (e) { if (e.target === sb) closeSearch(); });
     document.addEventListener('click', function (e) {
       var nav = document.getElementById('mobileNav');
       var header = document.querySelector('header.nav');
