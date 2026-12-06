@@ -237,3 +237,22 @@ section.page { display: block; }
 .inv-card:hover{border-color:var(--famsoft,#e3d3df)}
 .inv-real .inv-link,.inv-real .inv-tag{color:#56701a}
 @media(max-width:700px){.inv-card .inv-tag{justify-self:start}.inv-legend{gap:8px 16px;margin-bottom:16px}.inv-legend li{font-size:.72rem}}
+
+/* 1.6.3: About us - centred page hero and accomplishments cards (icons and colour families) */
+.about-hero-center .wrap{text-align:center}
+.about-hero-center .crumb a{color:inherit;text-decoration:none}
+.about-hero-center .crumb a:hover{color:var(--plum)}
+.about-hero-center .eyebrow{justify-content:center}
+.about-hero-center .eyebrow:after{content:'';width:24px;height:2px;background:var(--lime)}
+.about-hero-center h1{margin-left:auto;margin-right:auto;max-width:860px}
+.about-hero-center p{margin-left:auto;margin-right:auto;max-width:680px}
+.acc-v2 .accomplishment-card{padding:30px 28px 28px;border-color:#ebe6ec;transition:transform .25s,box-shadow .25s}
+.acc-v2 .accomplishment-card:before{content:'';position:absolute;left:0;top:0;right:0;height:4px;background:linear-gradient(90deg,var(--fam),var(--fam2))}
+.acc-v2 .accomplishment-card:after{background:var(--famsoft);opacity:.9}
+.acc-v2 .accomplishment-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.acc-v2 .accomplishment-icon{position:relative;z-index:1;width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,var(--fam),var(--fam2));color:#fff;box-shadow:0 10px 22px rgba(23,28,44,.16);margin-bottom:22px}
+.acc-v2 .accomplishment-icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.acc-v2 .accomplishment-card strong{color:var(--fam);font-size:3rem}
+.acc-v2 .inv-real strong{color:#5f7a17}
+.acc-v2 .accomplishment-card h3{font-size:1.06rem;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+@media(max-width:700px){.acc-v2 .accomplishment-card{display:grid;grid-template-columns:50px minmax(0,1fr);column-gap:16px;padding:22px 20px}.acc-v2 .accomplishment-icon{grid-row:1/span 3;margin:0}.acc-v2 .accomplishment-card strong{font-size:2.3rem;margin-bottom:6px}.acc-v2 .accomplishment-card h3,.acc-v2 .accomplishment-card p,.acc-v2 .accomplishment-card strong{grid-column:2}}
