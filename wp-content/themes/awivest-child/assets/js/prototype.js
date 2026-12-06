@@ -169,15 +169,18 @@
     });
 
     // 1.8.0 gallery: collapse long event grids, lightbox with previous/next, counter and caption.
+    // 1.8.1 gallery: album preview (feature photo + four), "View the full album" / "Show less", no photo counts.
     each('.gallery-year-grid', function (grid) {
       var items = grid.querySelectorAll(':scope > button');
-      if (items.length > 8) {
+      if (items.length > 5) {
         grid.classList.add('is-collapsed');
-        if (items[7]) items[7].setAttribute('data-more', '+' + (items.length - 7) + ' photos');
-        if (items[5]) items[5].setAttribute('data-more6', '+' + (items.length - 5) + ' photos');
         var more = document.createElement('div'); more.className = 'gy-more';
-        var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'View all ' + items.length + ' photos';
-        btn.addEventListener('click', function () { grid.classList.remove('is-collapsed'); more.remove(); });
+        var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'View the full album';
+        btn.addEventListener('click', function () {
+          var open = grid.classList.toggle('is-collapsed');
+          btn.textContent = open ? 'View the full album' : 'Show less';
+          if (open) { var top = grid.closest('.gallery-year'); if (top) top.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        });
         more.appendChild(btn); grid.parentNode.appendChild(more);
       }
     });
@@ -209,14 +212,11 @@
       if (!image) return;
       lbImg.src = image.getAttribute('data-full') || image.currentSrc || image.src;
       lbImg.alt = image.alt || 'AWIVEST gallery photograph';
-      if (lbMeta) lbMeta.innerHTML = '<strong>' + (lbIndex + 1) + ' / ' + lbList.length + '</strong>' + (lbTitle ? ' \u00b7 ' + lbTitle.replace(/[<>&]/g, '') : '');
+      if (lbMeta) lbMeta.textContent = lbTitle;
     }
     function openLightboxFrom(button, event) {
       if (event) event.stopPropagation();
       var grid = button.parentNode;
-      if (grid && grid.classList.contains('is-collapsed') && button.hasAttribute('data-more') && window.innerWidth > 1000) {
-        grid.classList.remove('is-collapsed'); var m = grid.parentNode.querySelector('.gy-more'); if (m) m.remove(); return;
-      }
       lbList = grid ? Array.prototype.slice.call(grid.querySelectorAll(':scope > button')) : [button];
       var block = button.closest('.gallery-year');
       var h = block ? block.querySelector('h2') : null;

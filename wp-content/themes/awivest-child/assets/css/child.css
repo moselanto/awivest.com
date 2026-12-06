@@ -574,3 +574,16 @@ section.page { display: block; }
 .lb-meta strong{color:#fff;font-weight:800}
 @media(max-width:1000px){.gallery-year .gallery-year-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.gallery-year-grid.is-collapsed>button:nth-child(n+7){display:none}.gallery-year-grid.is-collapsed>button:nth-child(8):before{content:none}.gallery-year-grid.is-collapsed>button:nth-child(6):before{content:attr(data-more6);position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:rgba(43,16,40,.72);color:#fff;font:800 1.05rem system-ui}}
 @media(max-width:700px){.gallery-filterbar{border-radius:18px;width:100%}.gallery-filterbar .filter{padding:9px 12px;font-size:.78rem}.gallery-year{padding:20px 16px 22px;border-radius:18px}.gallery-year-heading.gy-head{flex-direction:column;align-items:flex-start;gap:10px}.gallery-year .gallery-year-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gallery-year-grid.is-collapsed>button:nth-child(n+7){display:none}.lb-nav{width:42px;height:42px;font-size:1.4rem!important}.lightbox .lb-prev{left:8px}.lightbox .lb-next{right:8px!important}}
+
+/* 1.8.1: gallery without numbers - album preview mosaic (feature photo + four), event descriptions */
+.gallery-filterbar .filter span{display:none}
+.gy-desc{margin:6px 0 0;color:var(--muted);font-size:.9rem;line-height:1.6;max-width:640px}
+.gallery-year-heading.gy-head{align-items:flex-start}
+.gallery-year .gallery-year-grid{grid-auto-flow:dense}
+.gallery-year .gallery-year-grid>button:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+.gallery-year-grid.is-collapsed>button:nth-child(n+6){display:none}
+.gallery-year-grid.is-collapsed>button:nth-child(8):before,.gallery-year-grid.is-collapsed>button:nth-child(6):before{content:none!important;display:none!important}
+.gy-more{margin-top:22px}
+.gy-more button{padding:12px 26px;letter-spacing:.02em}
+@media(max-width:1000px){.gallery-year-grid.is-collapsed>button:nth-child(n+4){display:none}.gallery-year-grid.is-collapsed>button:nth-child(n+6){display:none}}
+@media(max-width:700px){.gallery-year .gallery-year-grid>button:first-child{grid-row:span 1;aspect-ratio:16/10}.gallery-year-grid.is-collapsed>button:nth-child(n+4){display:none}.gy-desc{font-size:.85rem}}
