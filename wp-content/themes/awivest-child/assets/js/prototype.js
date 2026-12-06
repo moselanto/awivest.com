@@ -173,7 +173,7 @@
       var image = button.querySelector('img');
       var target = document.getElementById('lightboxImg');
       if (image && lb && target) {
-        target.src = image.currentSrc || image.src;
+        target.src = image.getAttribute('data-full') || image.currentSrc || image.src;
         target.alt = image.alt || 'AWIVEST gallery photograph';
         lb.classList.add('open');
       }
