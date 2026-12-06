@@ -549,6 +549,23 @@ Test results (browser-side only, nothing deployed):
 - `awivest-speed.php` and `htaccess-performance.conf` are byte-identical to r2 (same SHA-256). The three inner zips were re-zipped from the repo with fixed timestamps, so their hashes differ from r2.
 - README and SHA256SUMS copies in `docs/release/`.
 
+## Child 1.6.0: Conferences and Wealth Summit 25 rebuilt as child templates (2026-12-06, 11:30 EAT)
+
+**Owner decision (6 Dec):** the two event pages must use the same header and footer as the homepage, and Conferences must be redesigned to look fully professional. This replaces the earlier "keep the Konsal look" decision.
+
+**Changes (committed, NOT yet on staging)**
+- New `page-conferences.php` and `page-wealth-summit-25.php` (WordPress picks them by page slug). Sections: dark event hero with keynote photo, sticky in-page menu, stats band, about block with four highlights, speaker grid (20 / 9 speakers, photos from the Media Library), collapsible programme by session (and by day for the summit), sponsorship packages plus 2019 payment details marked historical (Conferences only), sponsors and strategic partners, CTA band.
+- New `assets/css/events.css` (handle `awivest-child-events`), loaded on those two pages only. Builds on the event-* classes already in prototype.css.
+- `inc/prototype.php`: `awivest_child_upload()`, `awivest_child_is_event_page()`, events stylesheet; the two keys count as prototype pages (parent stylesheet dropped).
+- `inc/performance.php`: the two keys get the asset allowlist; no critical CSS on them (stylesheets load normally, so the dark hero never flashes).
+- `functions.php` / `style.css`: 1.6.0.
+- `mu-plugins/awivest-legacy-pages.php` 1.7.0: default page list is now empty, so neither page is switched to Konsal. Roll back with `define( 'AWIVEST_LEGACY_PAGE_SLUGS', 'conferences,wealth-summit-25' );` in wp-config.php.
+- Content clean-up: Konsal placeholder text ("Konsal community") removed; typos fixed (Main Satge, Dinning Hall, Manin Stage, Growt); 2019 schedule speaker titles aligned with the speaker list; "Buy ticket" buttons removed from the 2019 packages (past event); summit Q&A shown as 3:30-4:00 PM (source said 3:30-4:40, overlapping the 4:00 closing) and gala entertainment as 9:00-10:00 PM (source 8:00-10:00).
+
+**Verification so far:** rendered in headless Chromium by injecting the templates into staging's real header, footer and CSS (sandbox has no PHP): 0 page errors, 0 broken images, desktop 1366 and mobile 390. PHP syntax not linted (no PHP in the sandbox): run `php -l` on the changed files or check staging right after upload.
+
+**Deploy to staging:** `awivest-staging-update-child-1.6.0.zip` (Library). Upload into `~/awivest-staging/wp-content/` keeping folder structure; back up `mu-plugins/awivest-legacy-pages.php` OUTSIDE the web root first; empty `wp-content/cache/velocity/`.
+
 ## Next steps
 
 1. Deploy check: confirm staging has child 1.2.0, `mu-plugins/awivest-legacy-pages.php` and staging
