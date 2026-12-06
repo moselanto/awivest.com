@@ -10,11 +10,12 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AWIVEST_CHILD_VERSION', '1.6.8' );
+define( 'AWIVEST_CHILD_VERSION', '1.6.9' );
 
 require_once get_stylesheet_directory() . '/inc/portal.php';
 require_once get_stylesheet_directory() . '/inc/prototype.php';
 require_once get_stylesheet_directory() . '/inc/performance.php';
+require_once get_stylesheet_directory() . '/inc/contact-guard.php';
 
 /**
  * Child stylesheet, loaded after the prototype CSS so overrides win.
