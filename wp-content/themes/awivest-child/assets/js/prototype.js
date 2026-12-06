@@ -91,6 +91,33 @@
     if (lb) lb.addEventListener('click', closeLightbox);
 
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setMobileMenu(false); closeSearch(); } });
+    // 1.7.1: sponsor logo carousel - 5 visible, arrows, swipe, gentle autoplay (paused on hover/focus or reduced motion).
+    each('.sponsors-grouped .sponsors-grid', function (strip) {
+      if (strip.dataset.carousel) return;
+      strip.dataset.carousel = '1';
+      var wrap = document.createElement('div');
+      wrap.className = 'logo-carousel';
+      strip.parentNode.insertBefore(wrap, strip);
+      wrap.appendChild(strip);
+      function step() { var img = strip.querySelector('img'); return img ? img.getBoundingClientRect().width + 16 : strip.clientWidth / 5; }
+      function go(dir) {
+        var max = strip.scrollWidth - strip.clientWidth - 2;
+        if (dir > 0 && strip.scrollLeft >= max) { strip.scrollTo({ left: 0 }); return; }
+        if (dir < 0 && strip.scrollLeft <= 2) { strip.scrollTo({ left: max }); return; }
+        strip.scrollBy({ left: dir * step() });
+      }
+      [['prev', -1, '\u2039', 'Previous sponsors'], ['next', 1, '\u203a', 'Next sponsors']].forEach(function (b) {
+        var btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'logo-nav ' + b[0]; btn.textContent = b[2]; btn.setAttribute('aria-label', b[3]);
+        btn.addEventListener('click', function () { go(b[1]); });
+        wrap.appendChild(btn);
+      });
+      var paused = false;
+      ['mouseenter', 'focusin', 'touchstart'].forEach(function (ev) { wrap.addEventListener(ev, function () { paused = true; }, { passive: true }); });
+      ['mouseleave', 'focusout'].forEach(function (ev) { wrap.addEventListener(ev, function () { paused = false; }); });
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduce) { setInterval(function () { if (!paused && strip.scrollWidth > strip.clientWidth + 4) go(1); }, 3500); }
+    });
     var sb = document.getElementById('searchbox');
     if (sb) sb.addEventListener('click', function (e) { if (e.target === sb) closeSearch(); });
     document.addEventListener('click', function (e) {
