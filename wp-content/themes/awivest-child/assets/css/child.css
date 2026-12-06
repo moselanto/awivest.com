@@ -535,3 +535,6 @@ section.page { display: block; }
 #contact .ct-form-card .wpforms-field-medium{max-width:100%!important;width:100%!important}
 #contact .ct-form-card .iti{width:100%}
 @media(max-width:480px){#contact .wpforms-field-name .wpforms-field-row{grid-template-columns:1fr!important;gap:12px!important}}
+
+/* 1.7.2: keep the Past events dropdown visible on desktop on every page */
+@media(min-width:701px){.navlinks .nav-dropdown{display:block!important}}
