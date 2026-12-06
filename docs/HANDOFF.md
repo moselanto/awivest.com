@@ -526,6 +526,46 @@ Test results (browser-side only, nothing deployed):
 - The repo's `awivest-legacy-pages.php` is now 1.6.2.
 - To ship 1.6.1 exactly, use the release zip, or the Library file `awivest-legacy-pages-1.6.1.php`.
 
+## legacy-pages 1.6.2 deployed to staging and verified; release r3 (2026-12-06, 11:00 EAT)
+
+**Deploy (done by the owner in cPanel File Manager)**
+- `~/awivest-staging/wp-content/mu-plugins/awivest-legacy-pages.php` replaced with 1.6.2; old file kept as `awivest-legacy-pages.php.bak-1.6.1`.
+- `~/awivest-staging/velo-src-8f3k2q.zip` deleted (now 404).
+- `wp-content/cache/velocity/` emptied (folder kept; listing returns 403).
+
+**Verification on the real staging site (headless Chromium in the Town sandbox, cache-busting query string)**
+- Conferences and Wealth Summit 25, desktop 1366 and mobile 390, all HTTP 200.
+- Staging: **0 page errors, 0 console errors** on all four views. `wp-hooks` and `wp-i18n` carry no `defer`; `wp.i18n` present, `isRTL()` false; Elementor Pro initialised. Only the subset Font Awesome fonts load (2,112 / 2,120 / 1,808 B).
+- Live (unchanged, for comparison): still `wp is not defined` on all four views, `defer` on both scripts, full FA fonts (~1,045 KB), plus two Elementor google-fonts CSS files refused (served as text/html).
+- Staging vs live full-page screenshots: same page heights (9663 / 22124 / 5314 / 10409 px). No visible differences. Pixel compare is not strictly 0: 66,700-140,000 pixels differ by at most 5-8 of 255 (anti-aliasing / image re-encoding; staging serves the original PNG thumbnails, live serves WebP). Conferences desktop has 1 pixel over 24.
+- The first Wealth Summit 25 desktop capture showed the agenda speaker thumbnails missing on staging. Cause: lazy-loaded images not yet loaded at capture time. After a scroll-through capture they load on staging (`Dr-Agnes.png`, `Monicah-Mwaniki.png`, `frank.png`, `favicon.jpg`) and the band matches live (max difference 8 of 255).
+
+**Security finding (staging)**
+- `http://staging.awivest.com/wp-content/mu-plugins/awivest-legacy-pages.php.bak-1.6.1` returns 200 with the PHP source, because `.bak-1.6.1` is not executed as PHP. Move the backup outside `public_html`/`awivest-staging` (for example `~/backups/`). Do not rename it to `.php` inside `mu-plugins/`: WordPress would load it as a second mu-plugin. Use the same rule on live: never leave `.bak` copies in web-served folders.
+
+**Release package r3: `awivest-release-2026-12-r3.zip`** (Library; supersedes r2)
+- Ships **legacy-pages 1.6.2** (21,713 B) instead of 1.6.1.
+- Rebuilt from `prototype-rebuild`: child 1.5.1 (85 files), speed 1.1.0, `awivest-opt-images.zip` (6 WebP), `awivest-opt-fa.zip` (4 files), `htaccess-performance.conf`.
+- `awivest-speed.php` and `htaccess-performance.conf` are byte-identical to r2 (same SHA-256). The three inner zips were re-zipped from the repo with fixed timestamps, so their hashes differ from r2.
+- README and SHA256SUMS copies in `docs/release/`.
+
+## Child 1.6.0: Conferences and Wealth Summit 25 rebuilt as child templates (2026-12-06, 11:30 EAT)
+
+**Owner decision (6 Dec):** the two event pages must use the same header and footer as the homepage, and Conferences must be redesigned to look fully professional. This replaces the earlier "keep the Konsal look" decision.
+
+**Changes (committed, NOT yet on staging)**
+- New `page-conferences.php` and `page-wealth-summit-25.php` (WordPress picks them by page slug). Sections: dark event hero with keynote photo, sticky in-page menu, stats band, about block with four highlights, speaker grid (20 / 9 speakers, photos from the Media Library), collapsible programme by session (and by day for the summit), sponsorship packages plus 2019 payment details marked historical (Conferences only), sponsors and strategic partners, CTA band.
+- New `assets/css/events.css` (handle `awivest-child-events`), loaded on those two pages only. Builds on the event-* classes already in prototype.css.
+- `inc/prototype.php`: `awivest_child_upload()`, `awivest_child_is_event_page()`, events stylesheet; the two keys count as prototype pages (parent stylesheet dropped).
+- `inc/performance.php`: the two keys get the asset allowlist; no critical CSS on them (stylesheets load normally, so the dark hero never flashes).
+- `functions.php` / `style.css`: 1.6.0.
+- `mu-plugins/awivest-legacy-pages.php` 1.7.0: default page list is now empty, so neither page is switched to Konsal. Roll back with `define( 'AWIVEST_LEGACY_PAGE_SLUGS', 'conferences,wealth-summit-25' );` in wp-config.php.
+- Content clean-up: Konsal placeholder text ("Konsal community") removed; typos fixed (Main Satge, Dinning Hall, Manin Stage, Growt); 2019 schedule speaker titles aligned with the speaker list; "Buy ticket" buttons removed from the 2019 packages (past event); summit Q&A shown as 3:30-4:00 PM (source said 3:30-4:40, overlapping the 4:00 closing) and gala entertainment as 9:00-10:00 PM (source 8:00-10:00).
+
+**Verification so far:** rendered in headless Chromium by injecting the templates into staging's real header, footer and CSS (sandbox has no PHP): 0 page errors, 0 broken images, desktop 1366 and mobile 390. PHP syntax not linted (no PHP in the sandbox): run `php -l` on the changed files or check staging right after upload.
+
+**Deploy to staging:** `awivest-staging-update-child-1.6.0.zip` (Library). Upload into `~/awivest-staging/wp-content/` keeping folder structure; back up `mu-plugins/awivest-legacy-pages.php` OUTSIDE the web root first; empty `wp-content/cache/velocity/`.
+
 ## Next steps
 
 1. Deploy check: confirm staging has child 1.2.0, `mu-plugins/awivest-legacy-pages.php` and staging

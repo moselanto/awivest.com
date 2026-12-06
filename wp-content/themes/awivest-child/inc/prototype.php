@@ -144,7 +144,7 @@ function awivest_child_img( $file ) {
  * @return bool
  */
 function awivest_child_is_prototype_page() {
-	$is = in_array( awivest_child_current_key(), array( 'home', 'about', 'investments', 'events', 'gallery', 'contact' ), true );
+	$is = in_array( awivest_child_current_key(), array( 'home', 'about', 'investments', 'events', 'gallery', 'contact', 'conference2019', 'summit2025' ), true );
 	return (bool) apply_filters( 'awivest_child_is_prototype_page', $is );
 }
 
@@ -209,3 +209,36 @@ function awivest_child_prototype_assets() {
 	);
 }
 add_action( 'wp_enqueue_scripts', 'awivest_child_prototype_assets', 15 );
+
+/**
+ * URL of a file in the WordPress uploads folder (unescaped; escape on output).
+ * Used by the event archive templates for speaker photos already in the Media Library.
+ *
+ * @param string $relative Path below wp-content/uploads, e.g. '2025/01/frank.webp'.
+ * @return string
+ */
+function awivest_child_upload( $relative ) {
+	$dir = wp_get_upload_dir();
+	return trailingslashit( $dir['baseurl'] ) . ltrim( (string) $relative, '/' );
+}
+
+/**
+ * True on the event archive pages (Conferences, Wealth Summit 25).
+ *
+ * @return bool
+ */
+function awivest_child_is_event_page() {
+	return in_array( awivest_child_current_key(), array( 'conference2019', 'summit2025' ), true );
+}
+
+/**
+ * Event archive stylesheet (child 1.6.0), only on Conferences and Wealth Summit 25.
+ */
+function awivest_child_event_assets() {
+	if ( ! awivest_child_is_event_page() ) {
+		return;
+	}
+	$rel = '/assets/css/events.css';
+	wp_enqueue_style( 'awivest-child-events', get_stylesheet_directory_uri() . $rel, array( 'awivest-prototype' ), awivest_child_asset_version( $rel ) );
+}
+add_action( 'wp_enqueue_scripts', 'awivest_child_event_assets', 21 );

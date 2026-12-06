@@ -90,7 +90,41 @@
     var lb = document.getElementById('lightbox');
     if (lb) lb.addEventListener('click', closeLightbox);
 
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMobileMenu(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setMobileMenu(false); closeSearch(); } });
+    // 1.7.1: sponsor logo carousel - 5 visible, arrows, swipe, gentle autoplay (paused on hover/focus or reduced motion).
+    each('.sponsors-grouped .sponsors-grid, .sponsors-grouped .strategic-grid', function (strip) {
+      if (strip.dataset.carousel) return;
+      strip.dataset.carousel = '1';
+      var wrap = document.createElement('div');
+      wrap.className = 'logo-carousel';
+      strip.parentNode.insertBefore(wrap, strip);
+      wrap.appendChild(strip);
+      function step() { var img = strip.querySelector('img'); return img ? img.getBoundingClientRect().width + 16 : strip.clientWidth / 5; }
+      function go(dir) {
+        var max = strip.scrollWidth - strip.clientWidth - 2;
+        if (dir > 0 && strip.scrollLeft >= max) { strip.scrollTo({ left: 0 }); return; }
+        if (dir < 0 && strip.scrollLeft <= 2) { strip.scrollTo({ left: max }); return; }
+        strip.scrollBy({ left: dir * step() });
+      }
+      [['prev', -1, '\u2039', 'Previous logos'], ['next', 1, '\u203a', 'Next logos']].forEach(function (b) {
+        var btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'logo-nav ' + b[0]; btn.textContent = b[2]; btn.setAttribute('aria-label', b[3]);
+        btn.addEventListener('click', function () { go(b[1]); });
+        wrap.appendChild(btn);
+      });
+      function syncStatic() { wrap.classList.toggle('is-static', strip.scrollWidth <= strip.clientWidth + 4); }
+      syncStatic(); window.addEventListener('resize', syncStatic); window.addEventListener('load', syncStatic);
+      /* 1.8.6: re-check once each logo has loaded (slow connections measured an empty strip and hid the arrows) */
+      strip.querySelectorAll('img').forEach(function (im) { if (!im.complete) { im.addEventListener('load', syncStatic); } });
+      if (window.ResizeObserver) { new ResizeObserver(syncStatic).observe(strip); }
+      var paused = false;
+      ['mouseenter', 'focusin', 'touchstart'].forEach(function (ev) { wrap.addEventListener(ev, function () { paused = true; }, { passive: true }); });
+      ['mouseleave', 'focusout'].forEach(function (ev) { wrap.addEventListener(ev, function () { paused = false; }); });
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduce) { setInterval(function () { if (!paused && strip.scrollWidth > strip.clientWidth + 4) go(1); }, 3500); }
+    });
+    var sb = document.getElementById('searchbox');
+    if (sb) sb.addEventListener('click', function (e) { if (e.target === sb) closeSearch(); });
     document.addEventListener('click', function (e) {
       var nav = document.getElementById('mobileNav');
       var header = document.querySelector('header.nav');
@@ -139,15 +173,60 @@
       });
     });
 
+    // 1.8.0 gallery: collapse long event grids, lightbox with previous/next, counter and caption.
+    // 1.8.1 gallery: album preview (feature photo + four), "View the full album" / "Show less", no photo counts.
+    each('.gallery-year-grid', function (grid) {
+      var items = grid.querySelectorAll(':scope > button');
+      if (items.length > 5) {
+        grid.classList.add('is-collapsed');
+        var more = document.createElement('div'); more.className = 'gy-more';
+        var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'View the full album';
+        btn.addEventListener('click', function () {
+          var open = grid.classList.toggle('is-collapsed');
+          btn.textContent = open ? 'View the full album' : 'Show less';
+          if (open) { var top = grid.closest('.gallery-year'); if (top) top.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        });
+        more.appendChild(btn); grid.parentNode.appendChild(more);
+      }
+    });
+    var lbList = [], lbIndex = 0, lbTitle = '';
+    var lbImg = document.getElementById('lightboxImg');
+    var lbMeta = null;
+    if (lb && lbImg) {
+      [['lb-nav lb-prev', '\u2039', 'Previous photo', -1], ['lb-nav lb-next', '\u203a', 'Next photo', 1]].forEach(function (d) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = d[0]; b.textContent = d[1]; b.setAttribute('aria-label', d[2]);
+        b.addEventListener('click', function (e) { e.stopPropagation(); showLb(lbIndex + d[3]); });
+        lb.appendChild(b);
+      });
+      lbMeta = document.createElement('div'); lbMeta.className = 'lb-meta'; lb.appendChild(lbMeta);
+      lbImg.addEventListener('click', function (e) { e.stopPropagation(); });
+      var sx = null;
+      lb.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+      lb.addEventListener('touchend', function (e) { if (sx === null) return; var dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 45) showLb(lbIndex + (dx < 0 ? 1 : -1)); sx = null; });
+      document.addEventListener('keydown', function (e) {
+        if (!lb.classList.contains('open')) return;
+        if (e.key === 'ArrowRight') showLb(lbIndex + 1);
+        if (e.key === 'ArrowLeft') showLb(lbIndex - 1);
+        if (e.key === 'Escape') lb.classList.remove('open');
+      });
+    }
+    function showLb(i) {
+      if (!lbList.length || !lbImg) return;
+      lbIndex = (i + lbList.length) % lbList.length;
+      var image = lbList[lbIndex].querySelector('img');
+      if (!image) return;
+      lbImg.src = image.getAttribute('data-full') || image.currentSrc || image.src;
+      lbImg.alt = image.alt || 'AWIVEST gallery photograph';
+      if (lbMeta) lbMeta.textContent = lbTitle;
+    }
     function openLightboxFrom(button, event) {
       if (event) event.stopPropagation();
-      var image = button.querySelector('img');
-      var target = document.getElementById('lightboxImg');
-      if (image && lb && target) {
-        target.src = image.currentSrc || image.src;
-        target.alt = image.alt || 'AWIVEST gallery photograph';
-        lb.classList.add('open');
-      }
+      var grid = button.parentNode;
+      lbList = grid ? Array.prototype.slice.call(grid.querySelectorAll(':scope > button')) : [button];
+      var block = button.closest('.gallery-year');
+      var h = block ? block.querySelector('h2') : null;
+      lbTitle = h ? h.textContent : '';
+      if (lb) { showLb(lbList.indexOf(button)); lb.classList.add('open'); }
     }
     each('#galleryGrid button, .gallery-year-grid button', function (b) { b.addEventListener('click', function (e) { openLightboxFrom(b, e); }); });
 

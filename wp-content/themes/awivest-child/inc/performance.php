@@ -3,8 +3,8 @@
  * Front-end speed for the prototype pages (child 1.4.0).
  *
  * Scope: Home, About, Investments, Events, Gallery, Contact and Investor Portal
- * (awivest_child_current_key()). Conferences and Wealth Summit 25 render with the
- * Konsal theme (mu-plugins/awivest-legacy-pages.php), so this file never runs there.
+ * (awivest_child_current_key()). Since child 1.6.0 Conferences and Wealth Summit 25
+ * are child templates too (keys conference2019 / summit2025).
  *
  * 1. Asset allowlist: only the prototype CSS/JS (plus WPForms on Contact and the
  *    portal plugin on Investor Portal) are printed. Everything else that plugins
@@ -33,7 +33,7 @@ function awivest_child_speed_key() {
 		return '';
 	}
 	$key = function_exists( 'awivest_child_current_key' ) ? awivest_child_current_key() : '';
-	return in_array( $key, array( 'home', 'about', 'investments', 'events', 'gallery', 'contact', 'portal' ), true ) ? $key : '';
+	return in_array( $key, array( 'home', 'about', 'investments', 'events', 'gallery', 'contact', 'portal', 'conference2019', 'summit2025' ), true ) ? $key : '';
 }
 
 /**
@@ -47,7 +47,7 @@ function awivest_child_speed_key() {
 function awivest_child_allowed_handles( $type, $key ) {
 	// jQuery stays: plugins print small inline jQuery snippets in the footer (for
 	// example a "Vanue" -> "Venue" label fix) that would throw without it.
-	$allow = array( 'awivest-prototype', 'awivest-child', 'jquery', 'jquery-core' );
+	$allow = array( 'awivest-prototype', 'awivest-child', 'awivest-child-events', 'jquery', 'jquery-core' );
 	if ( is_user_logged_in() ) {
 		$allow = array_merge( $allow, array( 'admin-bar', 'dashicons', 'hoverintent-js' ) );
 	}
@@ -164,7 +164,9 @@ add_action( 'template_redirect', 'awivest_child_html_cache_headers', 1 );
  */
 function awivest_child_critical_file() {
 	$key = awivest_child_speed_key();
-	if ( '' === $key || is_user_logged_in() || ! apply_filters( 'awivest_child_critical_css', true ) ) {
+	// 1.6.0: no critical CSS on the event pages (their dark hero is not in critical-inner),
+	// so the stylesheets load normally there and the hero never flashes unstyled.
+	if ( '' === $key || in_array( $key, array( 'conference2019', 'summit2025' ), true ) || is_user_logged_in() || ! apply_filters( 'awivest_child_critical_css', true ) ) {
 		return '';
 	}
 	// 1.5.1: Contact gets its own file (inner + the WPForms/form rules), so the form

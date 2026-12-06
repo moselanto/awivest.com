@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: AWIVEST Legacy Pages (Konsal)
- * Description: Renders /conferences/ and /wealth-summit-25/ with the old Konsal theme so they look exactly as they did before the AWIVEST Child switch. Every other page uses the active theme. No-op while Konsal itself is the active theme.
- * Version: 1.6.2
+ * Description: (1.7.0: off by default, see AWIVEST_LEGACY_PAGE_SLUGS.) Renders /conferences/ and /wealth-summit-25/ with the old Konsal theme so they look exactly as they did before the AWIVEST Child switch. Every other page uses the active theme. No-op while Konsal itself is the active theme.
+ * Version: 1.7.0
  * Author: AWIVEST
  *
  * Why: both pages are built from konsal-core Elementor widgets (konsalbanner,
@@ -43,7 +43,7 @@ function awivest_legacy_theme() {
  * @return string[]
  */
 function awivest_legacy_slugs() {
-	$slugs = defined( 'AWIVEST_LEGACY_PAGE_SLUGS' ) ? explode( ',', (string) AWIVEST_LEGACY_PAGE_SLUGS ) : array( 'conferences', 'wealth-summit-25' );
+	$slugs = defined( 'AWIVEST_LEGACY_PAGE_SLUGS' ) ? explode( ',', (string) AWIVEST_LEGACY_PAGE_SLUGS ) : array(); // 1.7.0: none by default. Conferences and Wealth Summit 25 are now AWIVEST Child templates. To bring back the Konsal versions: define( 'AWIVEST_LEGACY_PAGE_SLUGS', 'conferences,wealth-summit-25' ).
 	return array_values( array_filter( array_map( 'sanitize_title', $slugs ) ) );
 }
 
